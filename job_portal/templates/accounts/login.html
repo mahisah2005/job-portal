@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Login | Job Portal{% endblock %}
+
+{% block content %}
+<div class="auth-container" style="background: rgba(0,0,0,0.5); padding: 2rem; border-radius: 15px; width: 100%; max-width: 400px;">
+    <h2>Login to Your Account</h2>
+    <form method="post" action="" style="display: flex; flex-direction: column; gap: 1rem; text-align: left; margin-top: 1.5rem;">
+        {% csrf_token %}
+        <div style="color: white; line-height: 1.5;">
+            {{ form.as_p }}
+        </div>
+        <button type="submit" class="btn primary-btn" style="margin-top: 1rem;">Login</button>
+    </form>
+    <p style="margin-top: 1.5rem; font-size: 0.9rem;">Don't have an account? <a href="{% url 'signup' %}" style="color: #d4a5ff;">Register here</a>.</p>
+</div>
+<style>
+    .auth-container input {
+        width: 100%;
+        padding: 0.6rem;
+        margin-top: 0.3rem;
+        border-radius: 8px;
+        border: 1px solid rgba(255,255,255,0.3);
+        background: rgba(255,255,255,0.1);
+        color: white;
+    }
+    .auth-container p {
+        margin-bottom: 0.8rem;
+    }
+</style>
+{% endblock %}

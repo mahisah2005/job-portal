@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — Talentis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { min-height: 100%; }
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            color: #f0f4ff;
+            overflow-x: hidden;
+        }
+        .page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            position: relative;
+            padding: 0 1rem 2rem;
+        }
+        .bg-gradient {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background: linear-gradient(125deg, #1a0a2e 0%, #2d1b69 25%, #16213e 50%, #1e3a5f 75%, #2d1b69 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 18s ease infinite;
+        }
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        .blobs {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(48px);
+            opacity: 0.45;
+            mix-blend-mode: screen;
+        }
+        .blob-1 {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle at 30% 30%, #a78bfa, #6366f1 60%, transparent 70%);
+            top: 10%;
+            right: -5%;
+            animation: float1 14s ease-in-out infinite;
+        }
+        .blob-2 {
+            width: 260px;
+            height: 260px;
+            background: radial-gradient(circle at 70% 40%, #38bdf8, #3b82f6 55%, transparent 70%);
+            bottom: -5%;
+            left: -6%;
+            animation: float2 16s ease-in-out infinite;
+        }
+        @keyframes float1 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-20px, 30px) scale(1.08); }
+        }
+        @keyframes float2 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(25px, -20px) scale(1.06); }
+        }
+        .dash-nav {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin: 1rem auto 0;
+            width: 100%;
+            max-width: 1100px;
+            padding: 0.85rem 1.35rem;
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 18px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+        .dash-nav a {
+            text-decoration: none;
+            color: rgba(240, 244, 255, 0.9);
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+        .dash-nav a:hover { color: #fff; transform: scale(1.04); }
+        .dash-nav__logo {
+            font-size: 1.35rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #fff, #c7d2fe);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .page__center {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem 0.25rem 0;
+        }
+        .glass-card {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 400px;
+            padding: 2.25rem 2rem;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 28px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+        .glass-card h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 0.35rem;
+            background: linear-gradient(135deg, #fff, #c7d2fe);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle {
+            text-align: center;
+            font-size: 0.88rem;
+            color: rgba(226, 232, 255, 0.72);
+            margin-bottom: 1.5rem;
+        }
+        .field-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: rgba(199, 210, 254, 0.9);
+            margin-bottom: 0.4rem;
+            margin-top: 1rem;
+        }
+        .field-label:first-of-type { margin-top: 0; }
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            font-size: 1rem;
+            font-family: inherit;
+            color: #f8fafc;
+            background: rgba(15, 23, 42, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 14px;
+            outline: none;
+        }
+        input:focus {
+            border-color: rgba(167, 139, 250, 0.7);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+        }
+        .errorlist {
+            list-style: none;
+            color: #fecaca;
+            font-size: 0.8rem;
+            margin-top: 0.35rem;
+        }
+        .non-field-errors {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            border-radius: 12px;
+            padding: 0.65rem 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.88rem;
+            color: #fecaca;
+        }
+        .messages {
+            margin-bottom: 1rem;
+        }
+        .messages li {
+            list-style: none;
+            padding: 0.6rem 1rem;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            margin-bottom: 0.35rem;
+            background: rgba(59, 130, 246, 0.15);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            color: #bfdbfe;
+        }
+        .btn-submit {
+            display: block;
+            width: 100%;
+            margin-top: 1.5rem;
+            padding: 0.95rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: inherit;
+            color: #fff;
+            cursor: pointer;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #6366f1 0%, #7c3aed 50%, #5b21b6 100%);
+            box-shadow: 0 10px 30px -8px rgba(99, 102, 241, 0.65);
+            transition: transform 0.22s ease, filter 0.22s ease;
+        }
+        .btn-submit:hover {
+            transform: scale(1.03) translateY(-2px);
+            filter: brightness(1.06);
+        }
+        .footer-link {
+            text-align: center;
+            margin-top: 1.25rem;
+            font-size: 0.9rem;
+            color: rgba(199, 210, 254, 0.8);
+        }
+        .footer-link a { color: #c4b5fd; font-weight: 600; }
+    </style>
+</head>
+
+<body>
+    <div class="page">
+        <div class="bg-gradient" aria-hidden="true"></div>
+        <div class="blobs" aria-hidden="true">
+            <div class="blob blob-1"></div>
+            <div class="blob blob-2"></div>
+        </div>
+
+        <header class="dash-nav">
+            <a class="dash-nav__logo" href="{% url 'home' %}">Talentis</a>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; justify-content: flex-end;">
+                <a href="{% url 'home' %}">Home</a>
+                <a href="/jobs/">Jobs</a>
+                <a href="{% url 'market_trends' %}">Market Trends</a>
+                <a href="{% url 'about' %}">About</a>
+                <a href="/companies/">Companies</a>
+                <a href="/resume/">Resume</a>
+                <a href="/quiz/">Quiz</a>
+                <a href="{% url 'signup' %}">Sign up</a>
+            </div>
+        </header>
+
+        <div class="page__center">
+            <main class="glass-card">
+                <h1>Welcome back</h1>
+                <p class="subtitle">Log in with your email and password.</p>
+
+                {% if messages %}
+                <ul class="messages">
+                    {% for message in messages %}
+                    <li>{{ message }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+
+                <form method="post" action="">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                    <div class="non-field-errors">{{ form.non_field_errors }}</div>
+                    {% endif %}
+
+                    <label class="field-label" for="id_username">Email</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}<ul class="errorlist">{% for e in form.username.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+
+                    <label class="field-label" for="id_password">Password</label>
+                    {{ form.password }}
+                    {% if form.password.errors %}<ul class="errorlist">{% for e in form.password.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+
+                    {% if request.GET.next %}
+                    <input type="hidden" name="next" value="{{ request.GET.next }}">
+                    {% endif %}
+
+                    <button type="submit" class="btn-submit">Login</button>
+                </form>
+
+                <p class="footer-link">New here? <a href="{% url 'signup' %}">Create an account</a></p>
+            </main>
+        </div>
+    </div>
+</body>
+
+</html>

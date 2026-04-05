@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+{% block title %}Jobs | Job Portal{% endblock %}
+
+{% block content %}
+<style>
+/* Override base layout to mimic dashboard flex layout */
+.content {
+    padding: 0 !important;
+    justify-content: flex-start !important;
+    align-items: flex-start !important;
+}
+
+.job-layout {
+    display: flex;
+    width: 100%;
+    min-height: 100%;
+}
+
+/* Sidebar filter section */
+.filter-sidebar {
+    width: 280px;
+    background: rgba(0,0,0,0.2);
+    border-right: 1px solid rgba(255,255,255,0.1);
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.filter-sidebar h3 {
+    margin-bottom: 1.5rem;
+    color: #fff;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+    padding-bottom: 0.5rem;
+}
+
+.filter-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+
+.filter-group label {
+    margin-bottom: 0.4rem;
+    color: rgba(255,255,255,0.8);
+    font-size: 0.9rem;
+}
+
+.filter-group select, .filter-group input {
+    padding: 0.6rem;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.1);
+    color: white;
+}
+.filter-group select option {
+    background: #170d42; 
+    color: white;
+}
+
+.job-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Search Bar on Top */
+.search-header {
+    padding: 2rem;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    justify-content: center;
+}
+
+.search-field {
+    width: 100%;
+    max-width: 600px;
+    display: flex;
+    gap: 0.5rem;
+}
+
+.search-field input {
+    flex: 1;
+    padding: 0.8rem 1.2rem;
+    border-radius: 50px;
+    border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.05);
+    color: white;
+    font-size: 1rem;
+}
+
+/* Job Cards Container */
+.jobs-container {
+    padding: 2rem;
+    
+}
+
+.job-card {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: transform 0.3s, box-shadow 0.3s;
+    text-align: left;
+}
+
+.job-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+}
+
+.job-card-details h4 {
+    font-size: 1.4rem;
+    color: #fff;
+    margin-bottom: 0.3rem;
+}
+
+.job-card-details .company {
+    color: #d4a5ff;
+    font-weight: 600;
+    margin-bottom: 0.8rem;
+    display: flex;
+    gap: 1rem;
+}
+.tag {
+    background: rgba(255,255,255,0.15);
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    color: #fff;
+}
+.tag.govt { background: #4f46e5; }
+.tag.pvt { background: #10b981; }
+
+.job-meta {
+    display: flex;
+    gap: 1.5rem;
+    color: rgba(255,255,255,0.7);
+    font-size: 0.9rem;
+    margin-bottom: 0.8rem;
+}
+
+</style>
+
+<div class="job-layout">
+
+    <!-- Filters Sidebar -->
+    <div class="filter-sidebar">
+        <h3>🎯 Filter Jobs</h3>
+        <form method="GET" action="" class="filter-form">
+            <!-- Retain current search value -->
+            {% if search_query %}
+            <input type="hidden" name="search" value="{{ search_query }}">
+            {% endif %}
+            
+            <div class="filter-group">
+                <label>Job Type</label>
+                <select name="job_type">
+                    <option value="">All Types</option>
+                    <option value="Government" {% if selected_type == "Government" %}selected{% endif %}>Government</option>
+                    <option value="Private" {% if selected_type == "Private" %}selected{% endif %}>Private</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label>Location</label>
+                <input type="text" name="location" value="{{ selected_location }}" placeholder="e.g. Bangalore">
+            </div>
+            
+            <div class="filter-group">
+                <label>Skills Required</label>
+                <input type="text" name="skills" value="{{ selected_skills }}" placeholder="e.g. Python">
+            </div>
+            
+            <button type="submit" class="btn primary-btn" style="padding: 0.6rem;">Apply Filters</button>
+            <a href="/jobs/" class="btn secondary-btn" style="padding: 0.6rem; text-align: center; font-size: 0.9rem;">Clear Filters</a>
+        </form>
+    </div>
+
+    <!-- Main Jobs Area -->
+    <div class="job-main">
+        <!-- Top Search Bar -->
+        <div class="search-header">
+            <form method="GET" action="" class="search-field">
+                <!-- Keep other filter values -->
+                <input type="hidden" name="job_type" value="{{ selected_type }}">
+                <input type="hidden" name="location" value="{{ selected_location }}">
+                <input type="hidden" name="skills" value="{{ selected_skills }}">
+                
+                <input type="text" name="search" value="{{ search_query }}" placeholder="🔍 Search by Job Title or Company...">
+                <button type="submit" class="btn primary-btn">Search</button>
+            </form>
+        </div>
+        
+        <!-- Job Results -->
+        <div class="jobs-container">
+            <h2 style="text-align: left; margin-bottom: 1.5rem; font-size: 1.5rem;">
+                {% if jobs|length == 0 %}
+                   No jobs found matching your criteria.
+                {% else %}
+                   Showing {{ jobs|length }} Available Jobs
+                {% endif %}
+            </h2>
+            
+            {% for job in jobs %}
+            <div class="job-card">
+                <div class="job-card-details">
+                    <h4>{{ job.title }}</h4>
+                    <div class="company">
+                        {{ job.company }}
+                        <span class="tag {% if job.job_type == 'Government' %}govt{% else %}pvt{% endif %}">{{ job.job_type }}</span>
+                    </div>
+                    <div class="job-meta">
+                        <span>📍 {{ job.location }}</span>
+                        <span>💵 {{ job.salary }}</span>
+                        <span>🛠 {{ job.skills_required }}</span>
+                    </div>
+                    <p style="color: rgba(255,255,255,0.6); font-size: 0.9rem;">{{ job.description }}</p>
+                </div>
+                <div class="job-card-actions">
+                    <a href="/jobs/apply/{{ job.id }}/" class="btn primary-btn" onclick="alert('Success! Your application to {{ job.company }} is being securely transmitted.')">Direct Apply</a>
+                </div>
+            </div>
+            {% endfor %}
+            
+        </div>
+    </div>
+</div>
+{% endblock %}

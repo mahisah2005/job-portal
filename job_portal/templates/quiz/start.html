@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Quiz Assessment | Job Portal{% endblock %}
+
+{% block content %}
+<style>
+.content { padding: 0 !important; justify-content: flex-start !important; align-items: flex-start !important; }
+.dashboard-layout { display: flex; width: 100%; min-height: 100%; }
+
+.dashboard-sidebar {
+    width: 250px; background: rgba(0,0,0,0.2); border-right: 1px solid rgba(255,255,255,0.1);
+    padding: 2rem 1.5rem; display: flex; flex-direction: column; gap: 1rem;
+}
+.sidebar-link {
+    color: rgba(255,255,255,0.8); text-decoration: none; padding: 0.8rem;
+    border-radius: 8px; font-weight: 500; transition: all 0.3s; display: block;
+}
+.sidebar-link:hover { background: rgba(255,255,255,0.1); color: #fff; transform: translateX(5px); }
+.sidebar-link.active { background: linear-gradient(135deg, #7c3aed, #4f46e5); color: white; }
+
+.main-content {
+    flex: 1; padding: 2.5rem;  text-align: left;
+}
+
+.result-card {
+    background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px;
+    padding: 2.5rem; max-width: 800px;
+}
+
+.history-table {
+    width: 100%; border-collapse: collapse; margin-top: 1.5rem;
+}
+.history-table th, .history-table td {
+    padding: 1rem; border-bottom: 1px solid rgba(255,255,255,0.1); text-align: left;
+}
+.history-table th { color: #d4a5ff; font-weight: 600; text-transform: uppercase; font-size: 0.9rem; }
+</style>
+
+<div class="dashboard-layout">
+    <div class="dashboard-sidebar">
+        <div style="font-size: 0.9rem; color: #d4a5ff; margin-bottom: 0.5rem; font-weight: bold; text-transform: uppercase;">Menu</div>
+        <a href="{% url 'dashboard-home' %}" class="sidebar-link">📊 Dashboard</a>
+        <a href="/jobs/" class="sidebar-link">💼 Jobs</a>
+        <a href="/companies/" class="sidebar-link">🏢 Companies</a>
+        <a href="/resume/" class="sidebar-link">📄 Resume</a>
+        <a href="/quiz/" class="sidebar-link active">📝 Quiz</a>
+        <a href="/accounts/profile/" class="sidebar-link">👤 Profile</a>
+    </div>
+
+    <div class="main-content">
+        <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">Skill Assessments</h2>
+        <p style="color: rgba(255,255,255,0.7); margin-bottom: 2rem;">Test your logic, programming skills, and aptitude.</p>
+
+        <div class="result-card">
+            <h3 style="margin-bottom: 1rem;">Take a Random Assessment</h3>
+            <p style="margin-bottom: 1.5rem; color: rgba(255,255,255,0.8);">You will be presented with 5 random questions across AI, Programming, and Aptitude. You have exactly 5 minutes before auto-submission.</p>
+            <a href="{% url 'quiz_play' %}" class="btn primary-btn" style="display: inline-block;">Start 5-Min Quiz</a>
+            
+            <h3 style="margin-top: 3rem; margin-bottom: 0.5rem;">Your Quiz History</h3>
+            {% if history %}
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Date Taken</th>
+                        <th>Score Gained</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for h in history %}
+                    <tr>
+                        <td style="color: rgba(255,255,255,0.8);">{{ h.date|date:"F d, Y - H:i" }}</td>
+                        <td style="font-weight: 700;">{{ h.score }} / {{ h.total_questions }}</td>
+                        <td>
+                            {% if h.score >= 3 %}
+                            <span style="color: #10b981;">Passed</span>
+                            {% else %}
+                            <span style="color: #ff8585;">Review Needed</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="color: rgba(255,255,255,0.6); margin-top: 1rem;">You have not taken any quizzes yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

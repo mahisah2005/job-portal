@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}About | GMIT Placement Portal{% endblock %}
+
+{% block content %}
+<style>
+.about-hero {
+    margin-top: 2rem;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 3rem;
+    max-width: 900px;
+    margin-inline: auto;
+    text-align: left;
+}
+
+.about-hero h1 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    color: #fff;
+}
+
+.about-hero h1 span {
+    background: linear-gradient(90deg, #7c3aed, #4f46e5);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+}
+
+.feature-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 1.5rem;
+    border-radius: 12px;
+}
+
+.feature-card h3 {
+    color: #d4a5ff;
+    margin-bottom: 0.8rem;
+    font-size: 1.2rem;
+}
+
+.feature-card p {
+    color: rgba(255,255,255,0.8);
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+</style>
+
+<div style="width: 100%; text-align: center;">
+    <div class="about-hero">
+        <h1>Welcome to <span>GMIT Placement Portal</span></h1>
+        <p style="font-size: 1.15rem; color: rgba(255,255,255,0.8); line-height: 1.6;">
+            The central ecosystem connecting talented candidates with top-tier technology, finance, and engineering organizations natively. Our purpose is to streamline campus placement, talent discovery, and technical assessment inside one elegant, transparent digital hub.
+        </p>
+
+        <div class="feature-grid">
+            <div class="feature-card">
+                <h3>💼 Smart Job Mapping</h3>
+                <p>Filter logically between Government and Private sectors recursively, unlocking intelligent opportunity pipelines matching your direct skills.</p>
+            </div>
+            
+            <div class="feature-card">
+                <h3>📄 Automated Resumes</h3>
+                <p>Convert your verified academic profile and digital achievements instantly into professional A4-compliant PDF documentation.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3>📝 Live Assessments</h3>
+                <p>Sharpen your Aptitude, AI, and Programming logic through structured, timed evaluations tracking your readiness globally.</p>
+            </div>
+            
+            <div class="feature-card">
+                <h3>🔔 Intelligent Routing</h3>
+                <p>Never miss a status update. A built-in notification system securely alerts you asynchronously tracking results and successful applications.</p>
+            </div>
+        </div>
+
+        <div style="margin-top: 3rem; text-align: center;">
+            <a href="{% url 'signup' %}" class="btn primary-btn">Join The Network Now</a>
+            <a href="/jobs/" class="btn secondary-btn" style="margin-left: 1rem;">Explore Roles</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}Playing Quiz | Job Portal{% endblock %}
+
+{% block content %}
+<style>
+.content { padding: 0 !important; justify-content: flex-start !important; align-items: flex-start !important; }
+.dashboard-layout { display: flex; width: 100%; min-height: 100%; }
+
+.main-content {
+    flex: 1; padding: 2.5rem;  text-align: left;
+}
+
+.quiz-header {
+    display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.5);
+    padding: 1.5rem 2rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 2rem;
+}
+
+.timer { font-size: 1.5rem; font-weight: bold; color: #ff8585; border: 2px solid #ff8585; padding: 0.5rem 1rem; border-radius: 8px; }
+
+.question-block {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 2rem; border-radius: 12px; margin-bottom: 1.5rem;
+}
+
+.question-block h4 { font-size: 1.2rem; margin-bottom: 1rem; color: #fff; }
+
+.option-label {
+    display: block; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); padding: 1rem; border-radius: 8px;
+    margin-bottom: 0.8rem; cursor: pointer; transition: background 0.2s;
+}
+.option-label:hover { background: rgba(255,255,255,0.1); }
+.option-label input { margin-right: 1rem; transform: scale(1.2); }
+</style>
+
+<div class="dashboard-layout">
+    <div class="main-content" style="max-width: 900px; margin: 0 auto; display: block; flex: none; width: 100%;">
+        
+        <div class="quiz-header">
+            <div>
+                <h2 style="margin: 0; color: #d4a5ff;">Live Assessment</h2>
+                <span style="color: rgba(255,255,255,0.6); font-size: 0.9rem;">Do not refresh the page.</span>
+            </div>
+            <div class="timer" id="timerDisplay">05:00</div>
+        </div>
+
+        <form id="quizForm" method="POST" action="{% url 'quiz_play' %}">
+            {% csrf_token %}
+            <input type="hidden" name="q_ids" value="{{ q_ids }}">
+            
+            {% for q in questions %}
+            <div class="question-block">
+                <div style="font-size: 0.8rem; color: #4f46e5; font-weight: bold; text-transform: uppercase; margin-bottom: 0.5rem;">{{ q.category }}</div>
+                <h4>Q{{ forloop.counter }}. {{ q.question_text }}</h4>
+                
+                <label class="option-label">
+                    <input type="radio" name="question_{{ q.id }}" value="{{ q.option1 }}" required> {{ q.option1 }}
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="question_{{ q.id }}" value="{{ q.option2 }}"> {{ q.option2 }}
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="question_{{ q.id }}" value="{{ q.option3 }}"> {{ q.option3 }}
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="question_{{ q.id }}" value="{{ q.option4 }}"> {{ q.option4 }}
+                </label>
+            </div>
+            {% empty %}
+                <p>No questions structured in database currently!</p>
+            {% endfor %}
+            
+            {% if questions %}
+            <div style="text-align: right;">
+                <button type="submit" class="btn primary-btn" style="padding: 1rem 3rem; font-size: 1.1rem;">Submit Exam</button>
+            </div>
+            {% endif %}
+        </form>
+        
+    </div>
+</div>
+
+<script>
+    let timeRemaining = 300; // 5 minutes in seconds
+    const timerElement = document.getElementById("timerDisplay");
+    const quizForm = document.getElementById("quizForm");
+
+    const timerInterval = setInterval(() => {
+        timeRemaining--;
+        let minutes = Math.floor(timeRemaining / 60);
+        let seconds = timeRemaining % 60;
+        
+        if (seconds < 10) seconds = "0" + seconds;
+        if (minutes < 10) minutes = "0" + minutes;
+        
+        timerElement.innerText = minutes + ":" + seconds;
+        
+        if (timeRemaining <= 0) {
+            clearInterval(timerInterval);
+            timerElement.innerText = "00:00";
+            alert("Time's up! Automatically submitting your answers.");
+            
+            // Remove required attributes forcibly to bypass browser blocking on auto-submit
+            const radios = quizForm.querySelectorAll("input[type=radio]");
+            radios.forEach(radio => radio.removeAttribute("required"));
+            
+            quizForm.submit();
+        }
+    }, 1000);
+</script>
+{% endblock %}

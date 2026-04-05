@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block title %}Activity History | Job Portal{% endblock %}
+
+{% block content %}
+<style>
+.dashboard-layout { display: flex; width: 100%; min-height: 100%; }
+
+.dashboard-sidebar {
+    width: 250px; background: rgba(0,0,0,0.2); border-right: 1px solid rgba(255,255,255,0.1);
+    padding: 2rem 1.5rem; display: flex; flex-direction: column; gap: 1rem;
+}
+.sidebar-link {
+    color: rgba(255,255,255,0.8); text-decoration: none; padding: 0.8rem;
+    border-radius: 8px; font-weight: 500; transition: all 0.3s; display: block;
+}
+.sidebar-link:hover { background: rgba(255,255,255,0.1); color: #fff; transform: translateX(5px); }
+.sidebar-link.active { background: linear-gradient(135deg, #7c3aed, #4f46e5); color: white; }
+
+.main-content {
+    flex: 1; padding: 2.5rem; text-align: left;
+}
+
+.history-section {
+    background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px;
+    padding: 2rem; margin-bottom: 2rem;
+}
+.history-section h3 { margin-bottom: 1.5rem; color: #d4a5ff; font-size: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.5rem; }
+
+.clean-table { width: 100%; border-collapse: collapse; }
+.clean-table th, .clean-table td { padding: 1rem; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.clean-table th { color: rgba(255,255,255,0.6); font-size: 0.85rem; text-transform: uppercase; }
+
+.empty-state {
+    color: rgba(255,255,255,0.5); font-style: italic; padding: 1rem 0;
+}
+</style>
+
+<div class="dashboard-layout">
+    <div class="dashboard-sidebar">
+        <div style="font-size: 0.9rem; color: #d4a5ff; margin-bottom: 0.5rem; font-weight: bold; text-transform: uppercase;">Menu</div>
+        <a href="{% url 'dashboard-home' %}" class="sidebar-link">📊 Dashboard</a>
+        <a href="/jobs/" class="sidebar-link">💼 Jobs</a>
+        <a href="/companies/" class="sidebar-link">🏢 Companies</a>
+        <a href="/resume/" class="sidebar-link">📄 Resume</a>
+        <a href="/quiz/" class="sidebar-link">📝 Quiz</a>
+        <a href="/notifications/" class="sidebar-link">🔔 Notifications</a>
+        <a href="{% url 'history' %}" class="sidebar-link active">📜 History</a>
+        <a href="/about/" class="sidebar-link">ℹ️ About</a>
+        <a href="/accounts/profile/" class="sidebar-link">👤 Profile</a>
+    </div>
+
+    <div class="main-content">
+        <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">Account Activity History</h2>
+        <p style="color: rgba(255,255,255,0.7); margin-bottom: 2rem;">A fully transparent record of your digital integrations securely recorded.</p>
+
+        <!-- Applied Jobs -->
+        <div class="history-section">
+            <h3>💼 Job Applications</h3>
+            {% if applications %}
+            <table class="clean-table">
+                <thead>
+                    <tr>
+                        <th>Role</th>
+                        <th>Company</th>
+                        <th>Applied On</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                    <tr>
+                        <td style="font-weight: 600;">{{ app.job.title }}</td>
+                        <td>{{ app.job.company }}</td>
+                        <td>{{ app.applied_on|date:"M d, Y" }}</td>
+                        <td><span style="background: rgba(255,255,255,0.1); padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.85rem;">{{ app.status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="empty-state">No job applications submitted yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- Quiz Attempts -->
+        <div class="history-section">
+            <h3>📝 Assessment Results</h3>
+            {% if quizzes %}
+            <table class="clean-table">
+                <thead>
+                    <tr>
+                        <th>Attempt Date</th>
+                        <th>Score Gained</th>
+                        <th>Status Analysis</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for q in quizzes %}
+                    <tr>
+                        <td>{{ q.date|date:"F d, Y - H:i" }}</td>
+                        <td style="font-weight: bold; color: #d4a5ff;">{{ q.score }} / {{ q.total_questions }}</td>
+                        <td>
+                            {% if q.score >= 3 %}
+                            <span style="color: #10b981;">Strong Logic</span>
+                            {% else %}
+                            <span style="color: #ff8585;">Needs Review</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="empty-state">No recorded active assessments taken yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- Notifications -->
+        <div class="history-section">
+            <h3>🔔 Notification Archive</h3>
+            {% if notifications %}
+            <table class="clean-table">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Logged Payload</th>
+                        <th>Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for n in notifications %}
+                    <tr>
+                        <td style="font-weight: bold;">{{ n.notification_type }}</td>
+                        <td style="width: 50%;">{{ n.message }}</td>
+                        <td>{{ n.created_at|date:"M d, H:i" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="empty-state">No historical alerts triggered.</p>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

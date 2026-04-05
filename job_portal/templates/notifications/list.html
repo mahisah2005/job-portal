@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Notifications | Job Portal{% endblock %}
+
+{% block content %}
+<style>
+.content { padding: 0 !important; justify-content: flex-start !important; align-items: flex-start !important; }
+.dashboard-layout { display: flex; width: 100%; min-height: 100%; }
+
+.dashboard-sidebar {
+    width: 250px; background: rgba(0,0,0,0.2); border-right: 1px solid rgba(255,255,255,0.1);
+    padding: 2rem 1.5rem; display: flex; flex-direction: column; gap: 1rem;
+}
+.sidebar-link {
+    color: rgba(255,255,255,0.8); text-decoration: none; padding: 0.8rem;
+    border-radius: 8px; font-weight: 500; transition: all 0.3s; display: block;
+}
+.sidebar-link:hover { background: rgba(255,255,255,0.1); color: #fff; transform: translateX(5px); }
+.sidebar-link.active { background: linear-gradient(135deg, #7c3aed, #4f46e5); color: white; }
+
+.main-content {
+    flex: 1; padding: 2.5rem;  text-align: left;
+}
+
+.notification-list {
+    display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;
+    max-width: 900px;
+}
+.notification-item {
+    background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); border-left: 5px solid transparent;
+    border-radius: 8px; padding: 1.5rem; display: flex; justify-content: space-between; align-items: center; transition: all 0.3s;
+}
+.notification-item.unread { background: rgba(79, 70, 229, 0.15); border-left: 5px solid #d4a5ff; }
+.notification-item:hover { transform: translateY(-3px); box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+
+.n-info { flex: 1; }
+.n-type { font-size: 0.8rem; font-weight: bold; padding: 0.2rem 0.6rem; border-radius: 4px; display: inline-block; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.5px;}
+.n-type.job { background: #10b981; color: #fff; }
+.n-type.interview { background: #f59e0b; color: #fff; }
+.n-type.result { background: #3b82f6; color: #fff; }
+.n-type.general { background: #6b7280; color: #fff; }
+
+.n-date { font-size: 0.8rem; color: rgba(255,255,255,0.5); display: block; margin-top: 0.5rem; }
+.n-actions { margin-left: 1rem; }
+</style>
+
+<div class="dashboard-layout">
+    <div class="dashboard-sidebar">
+        <div style="font-size: 0.9rem; color: #d4a5ff; margin-bottom: 0.5rem; font-weight: bold; text-transform: uppercase;">Menu</div>
+        <a href="{% url 'dashboard-home' %}" class="sidebar-link">📊 Dashboard</a>
+        <a href="/jobs/" class="sidebar-link">💼 Jobs</a>
+        <a href="/companies/" class="sidebar-link">🏢 Companies</a>
+        <a href="/resume/" class="sidebar-link">📄 Resume</a>
+        <a href="/quiz/" class="sidebar-link">📝 Quiz</a>
+        <a href="/accounts/profile/" class="sidebar-link">👤 Profile</a>
+    </div>
+
+    <div class="main-content">
+        <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">Notifications Center</h2>
+        <p style="color: rgba(255,255,255,0.7);">You have {{ unread_count }} unread alerts dynamically recorded.</p>
+        
+        <div class="notification-list">
+            {% for item in notifications %}
+            <div class="notification-item {% if not item.is_read %}unread{% endif %}">
+                <div class="n-info">
+                    <span class="n-type {{ item.notification_type|lower }}">{{ item.notification_type }}</span>
+                    <h4 style="margin: 0; color: #fff; font-size: 1.1rem; line-height: 1.5; font-weight: 500;">{{ item.message }}</h4>
+                    <span class="n-date">{{ item.created_at|date:"F d, Y - g:i A" }}</span>
+                </div>
+                <div class="n-actions">
+                    {% if not item.is_read %}
+                        <a href="{% url 'mark_as_read' item.id %}" class="btn" style="background: transparent; border: 1px solid #d4a5ff; color: #d4a5ff; padding: 0.5rem 1rem;">Mark as Read</a>
+                    {% else %}
+                        <span style="color: rgba(255,255,255,0.4);"><svg style="width: 24px; height: 24px; vertical-align: middle;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Read</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+                <p style="color: rgba(255,255,255,0.6);">You have no alerts at this time. Participate in actions to generate timeline events!</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

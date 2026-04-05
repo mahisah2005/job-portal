@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Matching jobs — Talentis{% endblock %}
+
+{% block content %}
+<h1>Matching jobs</h1>
+<p>You searched for skills: <strong>{{ skills_entered }}</strong></p>
+<p>Location: <strong>{% if location_selected|default:'All'|lower == 'all' %}All{% else %}{{ location_selected }}{% endif %}</strong></p>
+<p style="color: rgba(255,255,255,0.7); font-size: 0.95rem;">Jobs are sorted by match percentage (highest first). Match % = matched skills ÷ skills required for that job.</p>
+<p><a href="{% url 'dashboard' %}">← Back to dashboard</a></p>
+
+{% if matching_jobs %}
+<ul style="list-style: none; padding: 0;">
+    {% for item in matching_jobs %}
+    {% with job=item.job %}
+    <li style="margin-bottom: 1rem; padding: 1rem; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; text-align: left;">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; align-items: baseline;">
+            <strong>{{ job.title }}</strong> — {{ job.company }}
+            <span style="background: rgba(124, 58, 237, 0.4); padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.85rem;">
+                Match: {{ item.match_percentage }}%
+            </span>
+        </div>
+        <div style="margin-top: 0.5rem; font-size: 0.9rem; color: rgba(255,255,255,0.85);">
+            Location: {{ job.location }} · Salary: {{ job.salary }}
+        </div>
+        <div style="margin-top: 0.45rem; font-size: 0.85rem; color: rgba(199, 210, 254, 0.9);">
+            Matched: {% for s in item.matched_skills %}{{ s|title }}{% if not forloop.last %}, {% endif %}{% endfor %}
+        </div>
+    </li>
+    {% endwith %}
+    {% endfor %}
+</ul>
+{% else %}
+<p>No matching jobs found.</p>
+{% endif %}
+{% endblock %}

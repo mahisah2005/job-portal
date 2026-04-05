@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Market trends & salary insights — Talentis{% endblock %}
+
+{% block content %}
+<div class="market-trends" style="text-align: left; width: 100%; max-width: 42rem; margin: 0 auto;">
+
+    <h1 style="text-align: center; margin-bottom: 0.5rem;">Market trends</h1>
+    <p style="text-align: center; color: rgba(255,255,255,0.7); margin-bottom: 2rem;">
+        Skills in demand, typical pay ranges, and jobs grouped by location.
+    </p>
+
+    <!-- Section 1: Trending skills -->
+    <section class="trends-section" style="margin-bottom: 2.5rem;">
+        <h2 style="font-size: 1.25rem; margin-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom: 0.5rem;">
+            Trending skills
+        </h2>
+        <ul style="list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem;">
+            {% for skill in trending_skills %}
+            <li style="padding: 0.35rem 0.85rem; background: rgba(124, 58, 237, 0.35); border-radius: 999px; font-size: 0.9rem; border: 1px solid rgba(255,255,255,0.12);">
+                {{ skill }}
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <!-- Section 2: Salary insights -->
+    <section class="trends-section" style="margin-bottom: 2.5rem;">
+        <h2 style="font-size: 1.25rem; margin-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom: 0.5rem;">
+            Salary insights (indicative ranges)
+        </h2>
+        <p style="font-size: 0.85rem; color: rgba(255,255,255,0.6); margin-bottom: 1rem;">
+            Sample averages for planning — not tied to your live job postings.
+        </p>
+        <div style="display: grid; gap: 0.65rem;">
+            {% for row in salary_insights %}
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.65rem 1rem; background: rgba(255,255,255,0.06); border-radius: 10px; border: 1px solid rgba(255,255,255,0.08);">
+                <span style="font-weight: 600;">{{ row.role }}</span>
+                <span style="color: #d4a5ff; font-size: 0.95rem; white-space: nowrap;">{{ row.avg_salary }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Section 3: Jobs by location -->
+    <section class="trends-section">
+        <h2 style="font-size: 1.25rem; margin-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom: 0.5rem;">
+            Jobs by location
+        </h2>
+
+        <form method="get" action="{% url 'market_trends' %}" style="margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+            <label for="location" style="font-size: 0.9rem;">Filter by location:</label>
+            <input type="text" id="location" name="location" value="{{ location_filter }}"
+                placeholder="e.g. Remote, New York"
+                list="location-suggestions"
+                style="flex: 1; min-width: 10rem; max-width: 16rem; padding: 0.45rem 0.65rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.2); color: #fff;">
+            <datalist id="location-suggestions">
+                {% for loc in distinct_locations %}
+                <option value="{{ loc }}"></option>
+                {% endfor %}
+            </datalist>
+            <button type="submit" class="btn primary-btn" style="padding: 0.45rem 1.25rem; font-size: 0.95rem;">Apply</button>
+            {% if location_filter %}
+            <a href="{% url 'market_trends' %}" class="btn secondary-btn" style="padding: 0.45rem 1rem; font-size: 0.95rem;">Clear</a>
+            {% endif %}
+        </form>
+
+        {% if jobs_by_location %}
+            {% for place, place_jobs in jobs_by_location.items %}
+            <div style="margin-bottom: 1.75rem;">
+                <h3 style="font-size: 1.05rem; margin-bottom: 0.75rem; color: #e9d5ff;">{{ place }}</h3>
+                <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.5rem;">
+                    {% for job in place_jobs %}
+                    <li style="padding: 0.75rem 1rem; background: rgba(255,255,255,0.05); border-radius: 10px; border: 1px solid rgba(255,255,255,0.08);">
+                        <strong>{{ job.title }}</strong>
+                        <span style="opacity: 0.85;"> — {{ job.company }}</span>
+                        <div style="font-size: 0.85rem; margin-top: 0.35rem; opacity: 0.75;">
+                            Salary: {{ job.salary }} · Skills: {{ job.skills_required }}
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p style="color: rgba(255,255,255,0.7);">No jobs match this location filter. Try another keyword or <a href="{% url 'market_trends' %}" style="color: #d4a5ff;">clear the filter</a>.</p>
+        {% endif %}
+    </section>
+
+    <p style="text-align: center; margin-top: 2rem;">
+        <a href="{% url 'dashboard' %}" class="btn secondary-btn" style="display: inline-block;">← Back to recommendations</a>
+    </p>
+</div>
+{% endblock %}
