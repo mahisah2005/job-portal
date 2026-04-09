@@ -3,34 +3,260 @@
 {% block title %}Matching jobs — Talentis{% endblock %}
 
 {% block content %}
-<h1>Matching jobs</h1>
-<p>You searched for skills: <strong>{{ skills_entered }}</strong></p>
-<p>Location: <strong>{% if location_selected|default:'All'|lower == 'all' %}All{% else %}{{ location_selected }}{% endif %}</strong></p>
-<p style="color: rgba(255,255,255,0.7); font-size: 0.95rem;">Jobs are sorted by match percentage (highest first). Match % = matched skills ÷ skills required for that job.</p>
-<p><a href="{% url 'dashboard' %}">← Back to dashboard</a></p>
+<style>
+    .results-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+    
+    .job-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        transition: all 0.3s ease;
+    }
+    
+    .job-card:hover {
+        background: rgba(255, 255, 255, 0.12);
+        border-color: rgba(255, 255, 255, 0.25);
+        transform: translateY(-2px);
+    }
+    
+    .job-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+    }
+    
+    .job-title-company {
+        flex: 1;
+        min-width: 200px;
+    }
+    
+    .match-badge {
+        background: rgba(124, 58, 237, 0.4);
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    
+    .job-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin: 1rem 0;
+        font-size: 0.95rem;
+    }
+    
+    .detail-item {
+        color: rgba(255, 255, 255, 0.8);
+    }
+    
+    .matched-skills {
+        margin: 1rem 0;
+        padding: 0.75rem;
+        background: rgba(199, 210, 254, 0.1);
+        border-left: 3px solid #c7d2fe;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        color: rgba(199, 210, 254, 0.95);
+    }
+    
+    .job-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    
+    .apply-btn {
+        padding: 0.75rem 1.5rem;
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        color: white;
+        border: none;
+        border-radius: 25px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .apply-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(34, 197, 94, 0.4);
+    }
+    
+    .applied-badge {
+        padding: 0.75rem 1.5rem;
+        background: rgba(34, 197, 94, 0.2);
+        color: #86efac;
+        border: 1px solid rgba(34, 197, 94, 0.5);
+        border-radius: 25px;
+        font-weight: 600;
+        display: inline-block;
+    }
+    
+    .back-link {
+        display: inline-block;
+        margin-bottom: 1.5rem;
+        color: #a78bfa;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    
+    .back-link:hover {
+        color: #fff;
+    }
+    
+    .contact-section {
+        margin-top: 1.5rem;
+        padding: 1rem;
+        background: rgba(167, 139, 250, 0.1);
+        border: 1px solid rgba(167, 139, 250, 0.3);
+        border-radius: 8px;
+    }
+    
+    .contact-section h4 {
+        margin: 0 0 1rem 0;
+        color: #a78bfa;
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .contact-item {
+        margin-bottom: 0.75rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    
+    .contact-label {
+        color: rgba(167, 139, 250, 0.9);
+        font-weight: 600;
+        min-width: 100px;
+    }
+    
+    .contact-value {
+        color: rgba(255, 255, 255, 0.85);
+    }
+    
+    .limited-info {
+        margin-top: 1.5rem;
+        padding: 1rem;
+        background: rgba(249, 115, 22, 0.1);
+        border: 1px solid rgba(249, 115, 22, 0.3);
+        border-radius: 8px;
+        color: rgba(253, 186, 116, 0.95);
+        font-size: 0.9rem;
+    }
 
-{% if matching_jobs %}
-<ul style="list-style: none; padding: 0;">
-    {% for item in matching_jobs %}
-    {% with job=item.job %}
-    <li style="margin-bottom: 1rem; padding: 1rem; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; text-align: left;">
-        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; align-items: baseline;">
-            <strong>{{ job.title }}</strong> — {{ job.company }}
-            <span style="background: rgba(124, 58, 237, 0.4); padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.85rem;">
-                Match: {{ item.match_percentage }}%
-            </span>
+</style>
+
+<div class="results-container">
+    <a href="{% url 'dashboard' %}" class="back-link">← Back to Dashboard</a>
+    
+    <h1 style="margin-bottom: 0.5rem;">🔍 Matching Jobs</h1>
+    <p style="color: rgba(255,255,255,0.7); margin-bottom: 1rem;">
+        Skills: <strong>{{ skills_entered }}</strong> | Location: <strong>{% if location_selected|default:'All'|lower == 'all' %}All{% else %}{{ location_selected }}{% endif %}</strong>
+    </p>
+    <p style="color: rgba(255,255,255,0.6); font-size: 0.9rem; margin-bottom: 2rem;">
+        Jobs sorted by match percentage (highest first). Match % = matched skills ÷ skills required
+    </p>
+
+    {% if matching_jobs %}
+    <div class="jobs-list">
+        {% for item in matching_jobs %}
+        {% with job=item.job %}
+        <div class="job-card">
+            <div class="job-header">
+                <div class="job-title-company">
+                    <h3 style="margin: 0 0 0.25rem 0; color: #fff;">{{ job.title }}</h3>
+                    <p style="margin: 0; color: #c7d2fe;">🏢 {{ job.company }}</p>
+                </div>
+                <div class="match-badge">✓ Match: {{ item.match_percentage }}%</div>
+            </div>
+            
+            <div class="job-details">
+                <div class="detail-item">📍 {{ job.location }}</div>
+                <div class="detail-item">💰 {{ job.salary }}</div>
+                <div class="detail-item">{{ job.job_type }}</div>
+            </div>
+            
+            <div class="matched-skills">
+                📌 <strong>Matched Skills:</strong> {% for s in item.matched_skills %}{{ s|title }}{% if not forloop.last %}, {% endif %}{% endfor %}
+            </div>
+            
+            <div class="job-actions">
+                {% if user_is_placed %}
+                <span class="applied-badge">You are already placed in a job</span>
+                {% elif item.is_applied %}
+                <span class="applied-badge">✓ Already Applied</span>
+                {% else %}
+                <a href="{% url 'apply_job' job.id %}" class="apply-btn">➕ Apply Now</a>
+                {% endif %}
+            </div>
+            
+            <!-- Contact Details - Conditional Display -->
+            {% if item.is_applied %}
+                <!-- Full details for applied users -->
+                <div class="contact-section">
+                    <h4>📞 Company Contact Details</h4>
+                    {% if job.contact_email %}
+                    <div class="contact-item">
+                        <span class="contact-label">Email:</span>
+                        <span class="contact-value">{{ job.contact_email }}</span>
+                    </div>
+                    {% endif %}
+                    {% if job.contact_phone %}
+                    <div class="contact-item">
+                        <span class="contact-label">Phone:</span>
+                        <span class="contact-value">{{ job.contact_phone }}</span>
+                    </div>
+                    {% endif %}
+                    {% if job.company_address %}
+                    <div class="contact-item">
+                        <span class="contact-label">Address:</span>
+                        <span class="contact-value">{{ job.company_address }}</span>
+                    </div>
+                    {% endif %}
+                    {% if job.opening_time and job.closing_time %}
+                    <div class="contact-item">
+                        <span class="contact-label">Timings:</span>
+                        <span class="contact-value">{{ job.opening_time|time:"H:i" }} - {{ job.closing_time|time:"H:i" }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            {% else %}
+                <!-- Limited details for non-applied users -->
+                <div class="limited-info">
+                    <strong>ℹ️ Apply to see full contact details</strong><br>
+                    {% if job.contact_email %}
+                    <div style="margin-top: 0.5rem;">Email: <strong>{{ job.contact_email }}</strong></div>
+                    {% endif %}
+                    {% if job.company_location %}
+                    <div>Location: <strong>{{ job.company_location }}</strong></div>
+                    {% endif %}
+                </div>
+            {% endif %}
         </div>
-        <div style="margin-top: 0.5rem; font-size: 0.9rem; color: rgba(255,255,255,0.85);">
-            Location: {{ job.location }} · Salary: {{ job.salary }}
-        </div>
-        <div style="margin-top: 0.45rem; font-size: 0.85rem; color: rgba(199, 210, 254, 0.9);">
-            Matched: {% for s in item.matched_skills %}{{ s|title }}{% if not forloop.last %}, {% endif %}{% endfor %}
-        </div>
-    </li>
-    {% endwith %}
-    {% endfor %}
-</ul>
-{% else %}
-<p>No matching jobs found.</p>
-{% endif %}
+        {% endwith %}
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 3rem; background: rgba(255,255,255,0.1); border-radius: 12px; border: 1px solid rgba(255,255,255,0.15);">
+        <p style="font-size: 1.1rem; color: rgba(255,255,255,0.8);">No matching jobs found</p>
+        <p style="color: rgba(255,255,255,0.6);">Try adjusting your skills or location</p>
+    </div>
+    {% endif %}
+</div>
 {% endblock %}

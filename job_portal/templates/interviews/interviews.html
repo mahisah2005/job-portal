@@ -1,0 +1,539 @@
+{% extends 'base.html' %}
+
+{% block title %}Interviews | Job Portal{% endblock %}
+
+{% block content %}
+<style>
+    .interview-container {
+        width: 100%;
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .interview-header {
+        margin-bottom: 2.5rem;
+        text-align: center;
+    }
+
+    .interview-header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, #fff 0%, #e9d5ff 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .interview-header p {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 1.1rem;
+    }
+
+    .interview-stats {
+        display: flex;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .stat-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 15px;
+        padding: 1.25rem;
+        flex: 1;
+        min-width: 150px;
+        text-align: center;
+    }
+
+    .stat-card.selected {
+        border-color: rgba(34, 197, 94, 0.5);
+        background: rgba(34, 197, 94, 0.1);
+    }
+
+    .stat-card.rejected {
+        border-color: rgba(239, 68, 68, 0.5);
+        background: rgba(239, 68, 68, 0.1);
+    }
+
+    .stat-card.pending {
+        border-color: rgba(251, 191, 36, 0.5);
+        background: rgba(251, 191, 36, 0.1);
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: bold;
+        display: block;
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.8);
+    }
+
+    .interview-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .interview-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 15px;
+        padding: 1.75rem;
+        transition: all 0.3s ease;
+    }
+
+    .interview-card:hover {
+        transform: translateY(-5px);
+        background: rgba(255, 255, 255, 0.12);
+        border-color: rgba(255, 255, 255, 0.25);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .interview-card.status-selected {
+        border-left: 5px solid #22c55e;
+        background: rgba(34, 197, 94, 0.08);
+    }
+
+    .interview-card.status-rejected {
+        border-left: 5px solid #ef4444;
+        background: rgba(239, 68, 68, 0.08);
+    }
+
+    .interview-card.status-pending {
+        border-left: 5px solid #fbbf24;
+        background: rgba(251, 191, 36, 0.08);
+    }
+
+    .interview-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+        gap: 1rem;
+    }
+
+    .interview-info {
+        flex: 1;
+    }
+
+    .interview-job-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: #fff;
+        margin-bottom: 0.25rem;
+    }
+
+    .interview-company {
+        font-size: 1rem;
+        color: #c7d2fe;
+        margin-bottom: 0.5rem;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .status-badge.selected {
+        background: rgba(34, 197, 94, 0.3);
+        color: #86efac;
+        border: 1px solid rgba(34, 197, 94, 0.5);
+    }
+
+    .status-badge.rejected {
+        background: rgba(239, 68, 68, 0.3);
+        color: #fca5a5;
+        border: 1px solid rgba(239, 68, 68, 0.5);
+    }
+
+    .status-badge.pending {
+        background: rgba(251, 191, 36, 0.3);
+        color: #fde047;
+        border: 1px solid rgba(251, 191, 36, 0.5);
+    }
+
+    .interview-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .detail-item {
+        background: rgba(0, 0, 0, 0.2);
+        padding: 0.75rem;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .detail-label {
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.6);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.25rem;
+    }
+
+    .detail-value {
+        font-size: 1rem;
+        color: #fff;
+        font-weight: 500;
+    }
+
+    .interview-message {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 1rem;
+        border-left: 3px solid #667eea;
+        border-radius: 8px;
+        color: rgba(255, 255, 255, 0.9);
+        line-height: 1.6;
+        font-size: 0.95rem;
+    }
+
+    .interview-created {
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.5);
+        margin-top: 1rem;
+        text-align: right;
+    }
+
+    .contact-details-section {
+        margin: 1.5rem 0 1rem 0;
+        padding: 1rem;
+        background: rgba(167, 139, 250, 0.1);
+        border: 1px solid rgba(167, 139, 250, 0.3);
+        border-radius: 8px;
+    }
+
+    .contact-details-section h4 {
+        margin: 0 0 0.75rem 0;
+        color: #a78bfa;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .contact-details-item {
+        margin-bottom: 0.5rem;
+        color: rgba(255, 255, 255, 0.85);
+        font-size: 0.95rem;
+    }
+
+    .contact-label {
+        color: rgba(167, 139, 250, 0.9);
+        font-weight: 600;
+        margin-right: 0.5rem;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1.5rem;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 15px;
+    }
+
+    .empty-state-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+
+    .empty-state-text {
+        font-size: 1.1rem;
+        color: rgba(255, 255, 255, 0.8);
+        margin-bottom: 1rem;
+    }
+
+    .empty-state-subtext {
+        color: rgba(255, 255, 255, 0.6);
+    }
+
+    .action-button {
+        display: inline-block;
+        margin-top: 1rem;
+        padding: 0.75rem 1.5rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        text-decoration: none;
+        border-radius: 25px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .action-button:hover {
+        transform: scale(1.05);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .action-button.secondary {
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .interview-card-footer {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .apply-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.25rem;
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        color: white;
+        text-decoration: none;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+    }
+
+    .apply-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(34, 197, 94, 0.4);
+    }
+
+    .apply-button.disabled {
+        background: rgba(100, 116, 139, 0.5);
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .apply-button.disabled:hover {
+        box-shadow: none;
+    }
+
+    @media (max-width: 768px) {
+        .interview-header h1 {
+            font-size: 1.8rem;
+        }
+
+        .interview-card-header {
+            flex-direction: column;
+        }
+
+        .interview-details {
+            grid-template-columns: 1fr;
+        }
+
+        .interview-stats {
+            flex-direction: column;
+        }
+
+        .stat-card {
+            min-width: 100%;
+        }
+    }
+</style>
+
+<div class="interview-container">
+    <!-- Header -->
+    <div class="interview-header">
+        <h1>🎤 Your Interviews</h1>
+        <p>Track your interview updates and progress</p>
+        <div style="margin-top: 1.5rem;">
+            <a href="{% url 'dashboard' %}" class="action-button" style="margin-right: 1rem;">🔍 Find Jobs</a>
+            <a href="/jobs/" class="action-button" style="background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.3);">💼 Browse All Jobs</a>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="interview-stats">
+        <div class="stat-card selected">
+            <span class="stat-number">{{ selected_count }}</span>
+            <span class="stat-label">✓ Selected</span>
+        </div>
+        <div class="stat-card rejected">
+            <span class="stat-number">{{ rejected_count }}</span>
+            <span class="stat-label">✗ Rejected</span>
+        </div>
+        <div class="stat-card pending">
+            <span class="stat-number">{{ pending_count }}</span>
+            <span class="stat-label">⏳ Pending</span>
+        </div>
+    </div>
+
+    <!-- Interview List -->
+    {% if interview_notifications %}
+    <div class="interview-list">
+        {% for interview in interview_notifications %}
+        <div class="interview-card status-{{ interview.status|lower }}">
+            <!-- Header -->
+            <div class="interview-card-header">
+                <div class="interview-info">
+                    <div class="interview-job-title">
+                        {% if interview.job_title %}
+                            {{ interview.job_title }}
+                        {% else %}
+                            Interview Update
+                        {% endif %}
+                    </div>
+                    {% if interview.company_name %}
+                    <div class="interview-company">
+                        🏢 {{ interview.company_name }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="status-badge status-{{ interview.status|lower }}">
+                    {% if interview.status == 'Selected' %}
+                        ✓ Selected
+                    {% elif interview.status == 'Rejected' %}
+                        ✗ Rejected
+                    {% else %}
+                        ⏳ Pending
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Details -->
+            <div class="interview-details">
+                {% if interview.interview_date %}
+                <div class="detail-item">
+                    <div class="detail-label">📅 Interview Date</div>
+                    <div class="detail-value">{{ interview.interview_date|date:"F d, Y" }}</div>
+                </div>
+                {% endif %}
+
+                {% if interview.interview_time %}
+                <div class="detail-item">
+                    <div class="detail-label">🕐 Interview Time</div>
+                    <div class="detail-value">{{ interview.interview_time|time:"g:i A" }}</div>
+                </div>
+                {% endif %}
+
+                <div class="detail-item">
+                    <div class="detail-label">📨 Posted</div>
+                    <div class="detail-value">{{ interview.created_at|date:"M d, Y" }}</div>
+                </div>
+            </div>
+
+            <!-- Message -->
+            <div class="interview-message">
+                💬 {{ interview.message }}
+            </div>
+
+            <!-- Contact Details -->
+            <div class="contact-details-section">
+                <h4>📞 Company Contact Information</h4>
+
+                {% if interview.job and interview.job.contact_email %}
+                <div class="contact-details-item">
+                    <span class="contact-label">Email:</span>
+                    {{ interview.job.contact_email }}
+                </div>
+                {% else %}
+                <div class="contact-details-item">
+                    <span class="contact-label">Email:</span>
+                    hr@company.com
+                </div>
+                {% endif %}
+
+                {% if interview.job and interview.job.contact_phone %}
+                <div class="contact-details-item">
+                    <span class="contact-label">Phone:</span>
+                    {{ interview.job.contact_phone }}
+                </div>
+                {% else %}
+                <div class="contact-details-item">
+                    <span class="contact-label">Phone:</span>
+                    +91 9876543210
+                </div>
+                {% endif %}
+
+                {% if interview.job and interview.job.company_location %}
+                <div class="contact-details-item">
+                    <span class="contact-label">Location:</span>
+                    {{ interview.job.company_location }}
+                </div>
+                {% else %}
+                <div class="contact-details-item">
+                    <span class="contact-label">Location:</span>
+                    Bangalore
+                </div>
+                {% endif %}
+
+                {% if interview.job and interview.job.company_address %}
+                <div class="contact-details-item">
+                    <span class="contact-label">Address:</span>
+                    {{ interview.job.company_address }}
+                </div>
+                {% else %}
+                <div class="contact-details-item">
+                    <span class="contact-label">Address:</span>
+                    MG Road, Bangalore
+                </div>
+                {% endif %}
+
+                {% if interview.job and interview.job.opening_time and interview.job.closing_time %}
+                <div class="contact-details-item">
+                    <span class="contact-label">Timings:</span>
+                    {{ interview.job.opening_time|time:"g:i A" }} - {{ interview.job.closing_time|time:"g:i A" }}
+                </div>
+                {% else %}
+                <div class="contact-details-item">
+                    <span class="contact-label">Timings:</span>
+                    9:00 AM - 6:00 PM
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Footer with Apply Button -->
+            <div class="interview-card-footer">
+                {% if interview.status == 'Pending' %}
+                <a href="{% url 'dashboard' %}" class="apply-button">
+                    ➕ Apply for Similar Position
+                </a>
+                {% elif interview.status == 'Selected' %}
+                <div class="apply-button" style="background: rgba(34, 197, 94, 0.3); color: #86efac;">
+                    ✓ Selected - Ready for Interview
+                </div>
+                {% else %}
+                <div class="apply-button disabled">
+                    ✗ Application Status - Rejected
+                </div>
+                {% endif %}
+                <a href="/jobs/" class="apply-button" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);">
+                    🔍 Browse More Jobs
+                </a>
+            </div>
+
+            <div class="interview-created">
+                Updated: {{ interview.created_at|date:"F d, Y - g:i A" }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- Empty State -->
+    <div class="empty-state">
+        <div class="empty-state-icon">📋</div>
+        <div class="empty-state-text">No interview updates yet</div>
+        <div class="empty-state-subtext">
+            Your interview notifications will appear here once you start applying for jobs and companies send you updates.
+        </div>
+        <a href="{% url 'dashboard' %}" class="action-button">Find Jobs</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

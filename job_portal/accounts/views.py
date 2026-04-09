@@ -3,19 +3,19 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 
-from .forms import EmailLoginForm, SignUpForm
+from .forms import USNLoginForm, SignUpForm, CustomUserChangeForm
 
 
 def register_view(request):
     if request.user.is_authenticated:
-        return redirect('dashboard')
+        return redirect('dashboard-home')
     if request.method == 'POST':
         form = SignUpForm(request.POST)
         if form.is_valid():
             user = form.save()
             login(request, user)
             messages.success(request, 'Welcome! Your account is ready.')
-            return redirect('dashboard')
+            return redirect('dashboard-home')
     else:
         form = SignUpForm()
     return render(request, 'signup.html', {'form': form})
@@ -23,17 +23,17 @@ def register_view(request):
 
 def login_view(request):
     if request.user.is_authenticated:
-        return redirect('dashboard')
+        return redirect('dashboard-home')
     if request.method == 'POST':
-        form = EmailLoginForm(request, data=request.POST)
+        form = USNLoginForm(request, data=request.POST)
         if form.is_valid():
             login(request, form.get_user())
             next_url = request.POST.get('next') or request.GET.get('next')
             if next_url:
                 return redirect(next_url)
-            return redirect('dashboard')
+            return redirect('dashboard-home')
     else:
-        form = EmailLoginForm()
+        form = USNLoginForm()
     return render(request, 'login.html', {'form': form})
 
 
@@ -45,6 +45,18 @@ def logout_view(request):
 
 @login_required
 def profile_view(request):
+    if request.method == 'POST':
+        form = CustomUserChangeForm(request.POST, instance=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Profile updated successfully!')
+            return redirect('profile')
+    else:
+        form = CustomUserChangeForm(instance=request.user)
+        # Remove password change field from this simple form
+        if 'password' in form.fields:
+            del form.fields['password']
+
     user_resume_pdf = None
     user_resume = None
     try:
@@ -58,5 +70,6 @@ def profile_view(request):
     context = {
         'user_resume_pdf': user_resume_pdf,
         'user_resume': user_resume,
+        'form': form,
     }
     return render(request, 'accounts/profile.html', context)

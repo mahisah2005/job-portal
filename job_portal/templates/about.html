@@ -1,92 +1,176 @@
 {% extends 'base.html' %}
-{% block title %}About | GMIT Placement Portal{% endblock %}
+{% block title %}About Our AI-Based Job Portal{% endblock %}
 
 {% block content %}
 <style>
-.about-hero {
+.project-overview {
     margin-top: 2rem;
-    background: rgba(0,0,0,0.4);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 16px;
-    padding: 3rem;
-    max-width: 900px;
-    margin-inline: auto;
-    text-align: left;
+    padding: 2.5rem;
+    max-width: 1100px;
+    margin-left: auto;
+    margin-right: auto;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 24px;
 }
 
-.about-hero h1 {
-    font-size: 2.5rem;
+.project-overview h1 {
+    font-size: 2.8rem;
     margin-bottom: 1rem;
     color: #fff;
 }
 
-.about-hero h1 span {
-    background: linear-gradient(90deg, #7c3aed, #4f46e5);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+.section-card {
+    margin-top: 2rem;
+    padding: 1.75rem;
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 18px;
 }
 
-.feature-grid {
+.section-card h2 {
+    font-size: 1.6rem;
+    margin-bottom: 1rem;
+    color: #c7d2fe;
+}
+
+.section-card p,
+.section-card li {
+    color: rgba(255, 255, 255, 0.85);
+    line-height: 1.75;
+    font-size: 1rem;
+}
+
+.section-card ul {
+    list-style: disc inside;
+    margin-top: 1rem;
+    padding-left: 1rem;
+}
+
+.section-card ul li {
+    margin-bottom: 0.75rem;
+}
+
+.highlights {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
     gap: 1.5rem;
-    margin-top: 2.5rem;
+    margin-top: 1.5rem;
 }
 
-.feature-card {
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.1);
-    padding: 1.5rem;
-    border-radius: 12px;
+.highlight-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    padding: 1.25rem;
 }
 
-.feature-card h3 {
-    color: #d4a5ff;
-    margin-bottom: 0.8rem;
-    font-size: 1.2rem;
+.highlight-card h3 {
+    color: #f8fafc;
+    margin-bottom: 0.75rem;
+    font-size: 1.1rem;
 }
 
-.feature-card p {
-    color: rgba(255,255,255,0.8);
-    font-size: 0.95rem;
-    line-height: 1.5;
+.highlight-card p {
+    color: rgba(255, 255, 255, 0.75);
+    margin: 0;
+}
+
+.cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 2rem;
+}
+
+.cta-button {
+    padding: 0.9rem 1.8rem;
+    border-radius: 999px;
+    border: none;
+    font-weight: 600;
+    text-decoration: none;
+    color: white;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cta-primary {
+    background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+}
+
+.cta-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.cta-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+}
+
+@media (max-width: 768px) {
+    .project-overview {
+        padding: 1.5rem;
+    }
+    .project-overview h1 {
+        font-size: 2.2rem;
+    }
 }
 </style>
 
-<div style="width: 100%; text-align: center;">
-    <div class="about-hero">
-        <h1>Welcome to <span>GMIT Placement Portal</span></h1>
-        <p style="font-size: 1.15rem; color: rgba(255,255,255,0.8); line-height: 1.6;">
-            The central ecosystem connecting talented candidates with top-tier technology, finance, and engineering organizations natively. Our purpose is to streamline campus placement, talent discovery, and technical assessment inside one elegant, transparent digital hub.
-        </p>
+<div class="project-overview">
+    <h1 class="gradient-text">About Our AI-Based Job Portal</h1>
 
-        <div class="feature-grid">
-            <div class="feature-card">
-                <h3>💼 Smart Job Mapping</h3>
-                <p>Filter logically between Government and Private sectors recursively, unlocking intelligent opportunity pipelines matching your direct skills.</p>
-            </div>
-            
-            <div class="feature-card">
-                <h3>📄 Automated Resumes</h3>
-                <p>Convert your verified academic profile and digital achievements instantly into professional A4-compliant PDF documentation.</p>
-            </div>
+    <div class="section-card">
+        <h2 class="gradient-indigo">Project Mission</h2>
+        <p>This project is a modern job portal designed to connect students with companies in an intelligent and efficient way. Students can discover jobs that match their skills, upload resumes, and access career opportunities in one place.</p>
+        <p>Companies can post job openings, view qualified candidates, and reach talented students faster. The platform focuses on building meaningful connections between students and employers using smart matching logic.</p>
+    </div>
 
-            <div class="feature-card">
-                <h3>📝 Live Assessments</h3>
-                <p>Sharpen your Aptitude, AI, and Programming logic through structured, timed evaluations tracking your readiness globally.</p>
-            </div>
-            
-            <div class="feature-card">
-                <h3>🔔 Intelligent Routing</h3>
-                <p>Never miss a status update. A built-in notification system securely alerts you asynchronously tracking results and successful applications.</p>
-            </div>
-        </div>
+    <div class="section-card">
+        <h2 class="gradient-pink">Smart Features</h2>
+        <ul>
+            <li>Resume Upload</li>
+            <li>AI-based Skill Matching</li>
+            <li>Job Recommendations</li>
+            <li>Apply System</li>
+            <li>Interview Notifications</li>
+            <li>Company Contact Details</li>
+        </ul>
+    </div>
 
-        <div style="margin-top: 3rem; text-align: center;">
-            <a href="{% url 'signup' %}" class="btn primary-btn">Join The Network Now</a>
-            <a href="/jobs/" class="btn secondary-btn" style="margin-left: 1rem;">Explore Roles</a>
-        </div>
+    <div class="section-card">
+        <h2 class="gradient-cyan">Student Competitive Edge</h2>
+        <ul>
+            <li>Easy job search through a single portal.</li>
+            <li>Skill-based job matching for better fit.</li>
+            <li>Resume-based recommendations tailored to your profile.</li>
+            <li>Direct communication with companies.</li>
+            <li>Better placement opportunities through smarter matching.</li>
+        </ul>
+    </div>
+
+    <div class="section-card">
+        <h2 class="gradient-indigo">Corporate Recruitment</h2>
+        <ul>
+            <li>Find skilled candidates easily in one place.</li>
+            <li>Save time during the hiring process.</li>
+            <li>Filter candidates based on relevant skills.</li>
+            <li>Direct communication with applicants.</li>
+            <li>Efficient recruitment through an intelligent platform.</li>
+        </ul>
+    </div>
+
+    <div class="section-card">
+        <h2 class="gradient-pink">Project Vision</h2>
+        <p>This project bridges the gap between students and companies by providing a smart and modern job searching platform. It improves placement efficiency and creates a stronger hiring ecosystem for both students and employers.</p>
+    </div>
+
+    <div class="cta-row">
+        <a href="/jobs/" class="cta-button cta-primary">Explore Jobs</a>
+        <a href="{% url 'dashboard' %}" class="cta-button cta-secondary">Go to Dashboard</a>
     </div>
 </div>
 {% endblock %}

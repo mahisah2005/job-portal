@@ -20,8 +20,6 @@ from django.contrib import admin
 from django.urls import path, include
 
 from accounts.views import login_view, logout_view, register_view, profile_view
-from jobs.views import recommend_jobs, market_trends
-
 from . import views
 
 urlpatterns = [
@@ -32,9 +30,8 @@ urlpatterns = [
     path('logout/', logout_view, name='logout'),
     path('dashboard/', views.dashboard, name='dashboard'),
     path('profile/', profile_view, name='profile'),
-    path('recommend/', recommend_jobs, name='recommend_jobs'),
-    path('trends/', market_trends, name='market_trends'),
     path('about/', views.about, name='about'),
+    path('chatbot/', views.chatbot_view, name='chatbot'),
     path('accounts/', include('accounts.urls')),
     path('my-dashboard/', include('dashboard.urls')),
     path('jobs/', include('jobs.urls')),
@@ -42,6 +39,10 @@ urlpatterns = [
     path('resume/', include('resume.urls')),
     path('quiz/', include('quiz.urls')),
     path('notifications/', include('notifications.urls')),
+    path('academy/', include('courses.urls')),
+    path('roadmap/', include('roadmap.urls')),
+    path('leaderboard/', include('leaderboard.urls')),
+    path('recommendations/', include('recommendations.urls')),
 ]
 
 if settings.DEBUG:

@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+
+{% block title %}{{ profile_user.first_name }} - Rank #{{ entry.rank }} | Leaderboard{% endblock %}
+
+{% block content %}
+<style>
+    .user-ranking-scene {
+        padding: 3rem 1rem;
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: rgba(255, 255, 255, 0.5);
+        text-decoration: none;
+        margin-bottom: 2rem;
+        font-weight: 600;
+        transition: color 0.3s;
+    }
+
+    .back-link:hover {
+        color: var(--primary);
+    }
+
+    .profile-header {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 24px;
+        padding: 3rem;
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .rank-circle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        font-size: 3rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .rank-circle.rank-1 {
+        background: linear-gradient(135deg, #fbbf24, #f59e0b);
+        box-shadow: 0 0 40px rgba(251, 191, 36, 0.3);
+    }
+
+    .rank-circle.rank-2 {
+        background: linear-gradient(135deg, #c0c0c0, #a8a8a8);
+        box-shadow: 0 0 40px rgba(192, 192, 192, 0.3);
+    }
+
+    .rank-circle.rank-3 {
+        background: linear-gradient(135deg, #d97707, #b45309);
+        box-shadow: 0 0 40px rgba(217, 119, 7, 0.3);
+    }
+
+    .rank-circle.other {
+        background: linear-gradient(135deg, var(--primary), #60a5fa);
+        box-shadow: 0 0 40px rgba(99, 102, 241, 0.3);
+    }
+
+    .profile-name {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 0.5rem;
+    }
+
+    .profile-username {
+        font-size: 1.1rem;
+        color: rgba(255, 255, 255, 0.5);
+        margin-bottom: 1.5rem;
+    }
+
+    .score-tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+    }
+
+    .score-tile {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 1rem;
+        text-align: center;
+    }
+
+    .score-number {
+        font-size: 2rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--primary), #60a5fa);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .score-name {
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.6);
+        text-transform: uppercase;
+        font-weight: 600;
+        margin-top: 0.5rem;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin: 2rem 0 1.5rem 0;
+        color: #fff;
+    }
+
+    .achievements-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .achievement {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        padding: 1.5rem;
+        text-align: center;
+        transition: all 0.3s;
+    }
+
+    .achievement:hover {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: var(--primary);
+        transform: translateY(-3px);
+    }
+
+    .achievement-icon {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .achievement-title {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 0.3rem;
+    }
+
+    .achievement-description {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    .nearby-ranks {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .nearby-header {
+        background: rgba(99, 102, 241, 0.2);
+        padding: 1.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        font-weight: 700;
+        color: rgba(255, 255, 255, 0.8);
+    }
+
+    .nearby-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        transition: all 0.2s;
+    }
+
+    .nearby-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nearby-item.current {
+        background: rgba(34, 197, 94, 0.1);
+    }
+
+    .nearby-rank {
+        font-size: 1.5rem;
+        font-weight: 800;
+        width: 50px;
+        text-align: center;
+    }
+
+    .nearby-name {
+        flex: 1;
+        margin: 0 1rem;
+    }
+
+    .nearby-username {
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    .nearby-score {
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--primary), #60a5fa);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 2rem;
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    @media (max-width: 768px) {
+        .user-ranking-scene {
+            padding: 1.5rem;
+        }
+
+        .profile-header {
+            padding: 2rem;
+        }
+
+        .profile-name {
+            font-size: 1.8rem;
+        }
+
+        .score-tiles {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .achievements-grid {
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        }
+    }
+</style>
+
+<div class="user-ranking-scene">
+    <a href="{% url 'leaderboard' %}" class="back-link">
+        ← Back to Leaderboard
+    </a>
+
+    <!-- Profile Header -->
+    <div class="profile-header">
+        <div class="rank-circle rank-{% if entry.rank == 1 %}1{% elif entry.rank == 2 %}2{% elif entry.rank == 3 %}3{% else %}other{% endif %}">
+            {% if entry.rank == 1 %}🥇{% elif entry.rank == 2 %}🥈{% elif entry.rank == 3 %}🥉{% else %}#{{ entry.rank }}{% endif %}
+        </div>
+        
+        <div class="profile-name">{{ profile_user.first_name|default:profile_user.username }}</div>
+        <div class="profile-username">@{{ profile_user.username }}</div>
+        
+        <div class="score-tiles">
+            <div class="score-tile">
+                <div class="score-number">{{ entry.total_score }}</div>
+                <div class="score-name">Total Score</div>
+            </div>
+            <div class="score-tile">
+                <div class="score-number">{{ entry.skills_score }}</div>
+                <div class="score-name">Skills</div>
+            </div>
+            <div class="score-tile">
+                <div class="score-number">{{ entry.resume_score }}</div>
+                <div class="score-name">Resume</div>
+            </div>
+            <div class="score-tile">
+                <div class="score-number">{{ entry.activity_score }}</div>
+                <div class="score-name">Activity</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Achievements -->
+    {% if achievements %}
+    <h2 class="section-title">🏅 Achievements</h2>
+    <div class="achievements-grid">
+        {% for achievement in achievements %}
+        <div class="achievement">
+            <div class="achievement-icon">{{ achievement.icon }}</div>
+            <div class="achievement-title">{{ achievement.title }}</div>
+            <div class="achievement-description">{{ achievement.description|truncatewords:5 }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>No achievements yet.</p>
+    </div>
+    {% endif %}
+
+    <!-- Nearby Rankings -->
+    <h2 class="section-title">📍 Nearby Rankings</h2>
+    <div class="nearby-ranks">
+        <div class="nearby-header">Rankings Around This User</div>
+        {% for nearby_entry in nearby_ranks %}
+        <div class="nearby-item {% if nearby_entry.user == profile_user %}current{% endif %}">
+            <div class="nearby-rank">#{{ nearby_entry.rank }}</div>
+            <div class="nearby-name">
+                <div style="color: #fff; font-weight: 600;">
+                    {{ nearby_entry.user.first_name|default:nearby_entry.user.username }}
+                    {% if nearby_entry.user == profile_user %}<span style="background: rgba(34, 197, 94, 0.3); padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.75rem;">VIEWING</span>{% endif %}
+                </div>
+                <div class="nearby-username">@{{ nearby_entry.user.username }}</div>
+            </div>
+            <div class="nearby-score">{{ nearby_entry.total_score }} pts</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

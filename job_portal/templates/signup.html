@@ -243,7 +243,7 @@
         <div class="page__center">
             <main class="glass-card">
                 <h1>Create account</h1>
-                <p class="subtitle">Sign up with your name, email, and password.</p>
+                <p class="subtitle">Sign up with your name, USN, and password.</p>
 
                 <form method="post" action="">
                     {% csrf_token %}
@@ -255,9 +255,9 @@
                     {{ form.name }}
                     {% if form.name.errors %}<ul class="errorlist">{% for e in form.name.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
 
-                    <label class="field-label" for="id_email">Email</label>
-                    {{ form.email }}
-                    {% if form.email.errors %}<ul class="errorlist">{% for e in form.email.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                    <label class="field-label" for="id_USN">USN</label>
+                    {{ form.USN }}
+                    {% if form.USN.errors %}<ul class="errorlist">{% for e in form.USN.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
 
                     <label class="field-label" for="id_password">Password</label>
                     {{ form.password }}

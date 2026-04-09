@@ -1,163 +1,120 @@
-from collections import defaultdict
-
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
+from .models import Job, JobApplication, SavedJob
+from resume.models import UserResumePDF, ResumeAnalysis
 from django.db.models import Q
 
-from .models import Job
-
-TRENDING_SKILLS = [
-    'Python',
-    'AI / Machine Learning',
-    'Data Science',
-    'Web Development',
-    'Cloud (AWS / Azure)',
-    'DevOps',
-    'Cybersecurity',
-]
-
-SALARY_INSIGHTS = [
-    {'role': 'Software Engineer', 'avg_salary': '$85,000 – $130,000'},
-    {'role': 'Data Scientist', 'avg_salary': '$95,000 – $145,000'},
-    {'role': 'Full-Stack Developer', 'avg_salary': '$80,000 – $120,000'},
-    {'role': 'DevOps Engineer', 'avg_salary': '$90,000 – $135,000'},
-    {'role': 'Product Manager', 'avg_salary': '$100,000 – $160,000'},
-    {'role': 'UI/UX Designer', 'avg_salary': '$70,000 – $110,000'},
-]
-
-
-def _skills_to_set(skills_string):
-    """Turn a comma-separated skills string into a set of lowercase tokens."""
-    if not skills_string or not skills_string.strip():
-        return set()
-    return {s.strip().lower() for s in skills_string.split(',') if s.strip()}
-
-
-def market_trends(request):
-    """
-    Market trends: static skills & salary data, plus jobs grouped by location.
-    Optional ?location= filter (matches job.location, case-insensitive contains).
-    """
-    location_filter = (request.GET.get('location') or '').strip()
-
-    jobs = Job.objects.all().order_by('location', '-posted_on')
-    if location_filter:
-        jobs = jobs.filter(location__icontains=location_filter)
-
-    jobs_by_location = defaultdict(list)
-    for job in jobs:
-        key = (job.location or '').strip() or 'Location not set'
-        jobs_by_location[key].append(job)
-
-    jobs_by_location = dict(sorted(jobs_by_location.items(), key=lambda x: x[0].lower()))
-
-    distinct_locations = sorted(
-        {((j.location or '').strip() or 'Location not set') for j in Job.objects.all()},
-        key=str.lower,
-    )
-
-    return render(
-        request,
-        'market_trends.html',
-        {
-            'trending_skills': TRENDING_SKILLS,
-            'salary_insights': SALARY_INSIGHTS,
-            'jobs_by_location': jobs_by_location,
-            'distinct_locations': distinct_locations,
-            'location_filter': location_filter,
-        },
-    )
-
-
-@login_required(login_url='/login/')
-def recommend_jobs(request):
-    """POST: score jobs by overlap with user skills; match % and best matches first."""
-    if request.method != 'POST':
-        return redirect('dashboard')
-
-    skills_input = request.POST.get('skills', '')
-    user_skills = _skills_to_set(skills_input)
-
-    location_choice = (request.POST.get('location') or 'All').strip()
-    jobs_qs = Job.objects.all()
-    if location_choice and location_choice.lower() != 'all':
-        jobs_qs = jobs_qs.filter(location__icontains=location_choice)
-
-    scored = []
-    if user_skills:
-        for job in jobs_qs:
-            job_skills = _skills_to_set(job.skills_required)
-            total_job_skills = len(job_skills)
-            if total_job_skills == 0:
-                continue
-            common = user_skills & job_skills
-            if not common:
-                continue
-            match_count = len(common)
-            match_percentage = round((match_count / total_job_skills) * 100)
-            scored.append(
-                {
-                    'job': job,
-                    'match_count': match_count,
-                    'matched_skills': sorted(common),
-                    'match_percentage': match_percentage,
-                }
-            )
-
-    scored.sort(key=lambda x: (-x['match_percentage'], -x['match_count']))
-    return render(
-        request,
-        'results.html',
-        {
-            'matching_jobs': scored,
-            'skills_entered': skills_input.strip(),
-            'location_selected': location_choice,
-        },
-    )
-
-
 def job_list(request):
-    jobs = Job.objects.all().order_by('-posted_on')
-    
-    # Receive query parameters
-    search_query = request.GET.get('search', '')
-    job_type = request.GET.get('job_type', '')
+    """Main job search and recommendation page"""
+    query = request.GET.get('q', '')
     location = request.GET.get('location', '')
-    skills = request.GET.get('skills', '')
-
-    # Apply search filter
-    if search_query:
-        jobs = jobs.filter(Q(title__icontains=search_query) | Q(company__icontains=search_query))
-        
-    # Apply sidebar filters
-    if job_type:
-        jobs = jobs.filter(job_type=job_type)
+    emp_type = request.GET.get('type', '')
+    
+    jobs = Job.objects.all()
+    
+    # 1. Apply Filters
+    if query:
+        jobs = jobs.filter(Q(title__icontains=query) | Q(skills_required__icontains=query))
     if location:
         jobs = jobs.filter(location__icontains=location)
-    if skills:
-        jobs = jobs.filter(skills_required__icontains=skills)
-
-    context = {
+    if emp_type:
+        jobs = jobs.filter(employment_type=emp_type)
+        
+    # 2. Recommendation Logic (Smart Sorting)
+    # If user is logged in, prioritize jobs that match their skills
+    recommended_jobs = []
+    if request.user.is_authenticated:
+        analysis = ResumeAnalysis.objects.filter(user=request.user).first()
+        if analysis:
+            user_skills = [s.strip().lower() for s in analysis.extracted_skills.split(',') if s.strip()]
+            
+            # Simple scoring: count matching skills
+            scored_jobs = []
+            for job in jobs:
+                job_skills = [s.strip().lower() for s in job.skills_required.split(',') if s.strip()]
+                matches = len(set(user_skills) & set(job_skills))
+                scored_jobs.append((matches, job))
+            
+            # Sort by matches descending
+            scored_jobs.sort(key=lambda x: x[0], reverse=True)
+            jobs = [j[1] for j in scored_jobs]
+            
+    return render(request, 'jobs/job_list.html', {
         'jobs': jobs,
-        'search_query': search_query,
-        'selected_type': job_type,
-        'selected_location': location,
-        'selected_skills': skills
-    }
-    return render(request, 'jobs/job_list.html', context)
+        'query': query,
+        'location': location,
+        'type': emp_type
+    })
 
+@login_required
+def apply_job(request, job_id):
+    job = get_object_or_404(Job, id=job_id)
+    JobApplication.objects.get_or_create(user=request.user, job=job)
+    return JsonResponse({'success': True, 'message': f'Application sent to {job.company}'})
 
-@login_required(login_url='/login/')
-def apply_job(request, id):
-    job = get_object_or_404(Job, id=id)
+@login_required
+def save_job(request, job_id):
+    job = get_object_or_404(Job, id=job_id)
+    saved, created = SavedJob.objects.get_or_create(user=request.user, job=job)
+    if not created:
+        saved.delete()
+        return JsonResponse({'success': True, 'status': 'removed'})
+    return JsonResponse({'success': True, 'status': 'saved'})
+
+@login_required
+def get_recommendations_api(request):
+    """API endpoint for the recommender"""
+    analysis = ResumeAnalysis.objects.filter(user=request.user).first()
+    if not analysis:
+        return JsonResponse({'jobs': []})
+        
+    user_skills = [s.strip().lower() for s in analysis.extracted_skills.split(',') if s.strip()]
+    jobs = Job.objects.all()
     
-    from .models import JobApplication
-    if not JobApplication.objects.filter(user=request.user, job=job).exists():
-        JobApplication.objects.create(user=request.user, job=job)
-        from notifications.models import Notification
-        Notification.objects.create(
-            user=request.user,
-            message=f"Application dispatched safely. We have sent your profile to '{job.company}' for the '{job.title}' role.",
-            notification_type='Job'
-        )
-    return redirect('jobs-list')
+    recommended = []
+    for job in jobs:
+        job_skills = [s.strip().lower() for s in job.skills_required.split(',') if s.strip()]
+        if set(user_skills) & set(job_skills):
+            recommended.append({
+                'id': job.id,
+                'title': job.title,
+                'company': job.company,
+                'location': job.location,
+                'salary': job.salary
+            })
+            
+@login_required
+def skill_gap_analysis(request, job_id):
+    job = get_object_or_404(Job, id=job_id)
+    analysis = ResumeAnalysis.objects.filter(user=request.user).first()
+    
+    if not analysis:
+        messages.warning(request, "Please analyze your resume first to use the Skill Gap tool.")
+        return redirect('resume_analyzer')
+    
+    # Process Skills
+    job_skills = {s.strip().lower() for s in job.skills_required.split(',') if s.strip()}
+    user_skills = {s.strip().lower() for s in analysis.extracted_skills.split(',') if s.strip()}
+    
+    matching_skills = job_skills & user_skills
+    missing_skills = job_skills - user_skills
+    
+    # Calculate Percentage
+    match_percent = (len(matching_skills) / len(job_skills) * 100) if job_skills else 0
+    
+    # Recommend Courses
+    from courses.models import Course
+    recommended_courses = []
+    for skill in missing_skills:
+        course = Course.objects.filter(Q(title__icontains=skill) | Q(description__icontains=skill)).first()
+        if course and course not in recommended_courses:
+            recommended_courses.append(course)
+            
+    return render(request, 'jobs/skill_gap.html', {
+        'job': job,
+        'match_percent': round(match_percent),
+        'matching_skills': matching_skills,
+        'missing_skills': missing_skills,
+        'recommended_courses': recommended_courses[:3]
+    })

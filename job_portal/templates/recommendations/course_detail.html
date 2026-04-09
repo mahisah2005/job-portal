@@ -1,0 +1,482 @@
+{% extends "base.html" %}
+
+{% block title %}{{ recommendation.title }} | Course Details{% endblock %}
+
+{% block content %}
+<style>
+    .course-detail-container {
+        padding: 3rem 1rem;
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: rgba(255, 255, 255, 0.5);
+        text-decoration: none;
+        margin-bottom: 2rem;
+        font-weight: 600;
+        transition: color 0.3s;
+    }
+
+    .back-link:hover {
+        color: var(--primary);
+    }
+
+    .course-hero {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 24px;
+        padding: 3rem;
+        margin-bottom: 2rem;
+    }
+
+    .course-header {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 2rem;
+        align-items: start;
+    }
+
+    .course-title-section h1 {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 1rem;
+        line-height: 1.3;
+    }
+
+    .course-badges {
+        display: flex;
+        gap: 0.8rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.5rem 1rem;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .difficulty-badge {
+        background: rgba(99, 102, 241, 0.2);
+        border-color: var(--primary);
+        color: #a5b4fc;
+    }
+
+    .source-badge {
+        background: rgba(236, 72, 153, 0.2);
+        border-color: var(--secondary);
+        color: #f9a8d4;
+    }
+
+    .course-stats {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+
+    .stat-card {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 1.2rem;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .stat-number {
+        font-size: 1.8rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--primary), #60a5fa);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .stat-label {
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.6);
+        margin-top: 0.3rem;
+    }
+
+    .visit-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: linear-gradient(135deg, var(--primary), #60a5fa);
+        color: #fff;
+        padding: 1rem 2rem;
+        border-radius: 12px;
+        border: none;
+        cursor: pointer;
+        font-weight: 700;
+        transition: all 0.3s;
+        text-decoration: none;
+        font-size: 1rem;
+    }
+
+    .visit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+    }
+
+    .section {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .section-title {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 1.5rem;
+    }
+
+    .description-text {
+        color: rgba(255, 255, 255, 0.8);
+        line-height: 1.8;
+        font-size: 1rem;
+    }
+
+    .instructor-info {
+        padding: 1.5rem;
+        background: rgba(99, 102, 241, 0.1);
+        border-left: 3px solid var(--primary);
+        border-radius: 8px;
+        color: rgba(255, 255, 255, 0.8);
+    }
+
+    .skills-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 1rem;
+    }
+
+    .skill-item {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 1rem;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        text-align: center;
+        color: rgba(255, 255, 255, 0.8);
+        font-weight: 600;
+    }
+
+    .progress-section {
+        background: rgba(34, 197, 94, 0.1);
+        border: 1px solid rgba(34, 197, 94, 0.3);
+        border-radius: 16px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .progress-bar-container {
+        margin: 1.5rem 0;
+    }
+
+    .progress-bar {
+        width: 100%;
+        height: 12px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 6px;
+        overflow: hidden;
+        margin-bottom: 0.5rem;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #22c55e, #84cc16);
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        color: rgba(255, 255, 255, 0.8);
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 0.8rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        color: #fff;
+        font-size: 1rem;
+        transition: all 0.3s;
+    }
+
+    .form-input:focus {
+        outline: none;
+        background: rgba(255, 255, 255, 0.08);
+        border-color: var(--primary);
+    }
+
+    .form-select {
+        width: 100%;
+        padding: 0.8rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        color: #fff;
+        font-size: 1rem;
+    }
+
+    .form-select option {
+        background: #0c021b;
+        color: #fff;
+    }
+
+    .textarea {
+        resize: vertical;
+        min-height: 100px;
+        font-family: inherit;
+    }
+
+    .submit-btn {
+        background: linear-gradient(135deg, var(--primary), #60a5fa);
+        color: #fff;
+        padding: 0.8rem 1.5rem;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 700;
+        transition: all 0.3s;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+    }
+
+    .feedback-section {
+        background: rgba(236, 72, 153, 0.1);
+        border: 1px solid rgba(236, 72, 153, 0.3);
+        border-radius: 16px;
+        padding: 2rem;
+    }
+
+    .existing-feedback {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        border-left: 3px solid var(--secondary);
+    }
+
+    .feedback-type {
+        display: inline-block;
+        padding: 0.3rem 0.8rem;
+        background: rgba(236, 72, 153, 0.2);
+        color: #f9a8d4;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        margin-bottom: 0.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .course-detail-container {
+            padding: 1.5rem;
+        }
+
+        .course-hero {
+            padding: 1.5rem;
+        }
+
+        .course-header {
+            grid-template-columns: 1fr;
+        }
+
+        .course-title-section h1 {
+            font-size: 1.5rem;
+        }
+
+        .section {
+            padding: 1.5rem;
+        }
+
+        .skills-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+</style>
+
+<div class="course-detail-container">
+    <!-- Back Link -->
+    <a href="{% url 'course_recommendations' %}" class="back-link">← Back to Recommendations</a>
+
+    <!-- Course Hero -->
+    <div class="course-hero">
+        <div class="course-header">
+            <div class="course-title-section">
+                <h1>{{ recommendation.title }}</h1>
+                
+                <div class="course-badges">
+                    <span class="badge difficulty-badge">{{ recommendation.get_difficulty_display }}</span>
+                    <span class="badge source-badge">{{ recommendation.get_source_display }}</span>
+                </div>
+
+                <div class="course-stats">
+                    {% if recommendation.rating %}
+                    <div class="stat-card">
+                        <div class="stat-number">★ {{ recommendation.rating }}</div>
+                        <div class="stat-label">Course Rating</div>
+                    </div>
+                    {% endif %}
+
+                    <div class="stat-card">
+                        <div class="stat-number">{{ recommendation.match_percentage }}%</div>
+                        <div class="stat-label">Skill Match</div>
+                    </div>
+
+                    {% if recommendation.duration_hours %}
+                    <div class="stat-card">
+                        <div class="stat-number">{{ recommendation.duration_hours }}h</div>
+                        <div class="stat-label">Duration</div>
+                    </div>
+                    {% endif %}
+
+                    <div class="stat-card">
+                        <div class="stat-number">
+                            {% if recommendation.is_free %}FREE{% elif recommendation.price %}${{ recommendation.price }}{% else %}PAID{% endif %}
+                        </div>
+                        <div class="stat-label">Price</div>
+                    </div>
+                </div>
+            </div>
+
+            <a href="{{ recommendation.course_url }}" target="_blank" class="visit-btn">
+                🔗 Visit Course
+            </a>
+        </div>
+    </div>
+
+    <!-- Description -->
+    <div class="section">
+        <h2 class="section-title">About This Course</h2>
+        <p class="description-text">{{ recommendation.description }}</p>
+        
+        {% if recommendation.instructor %}
+        <div class="instructor-info" style="margin-top: 1.5rem;">
+            <strong>👨‍🏫 Instructor:</strong> {{ recommendation.instructor }}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Skills Covered -->
+    <div class="section">
+        <h2 class="section-title">Skills You'll Learn</h2>
+        <div class="skills-grid">
+            {% for skill in recommendation.skill_tags|split:"," %}
+            <div class="skill-item">{{ skill|strip }}</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Why Recommended -->
+    <div class="section">
+        <h2 class="section-title">Why This Course for You</h2>
+        <p class="description-text">{{ recommendation.reasons }}</p>
+    </div>
+
+    <!-- Progress Tracking -->
+    {% if user == recommendation.user %}
+    <div class="progress-section">
+        <h2 class="section-title">📊 Track Your Progress</h2>
+        
+        <form method="post" action="{% url 'track_course_progress' recommendation.id %}">
+            {% csrf_token %}
+            
+            {% if progress %}
+            <div class="progress-bar-container">
+                <label class="form-label">Current Progress: {{ progress.progress_percentage }}%</label>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ progress.progress_percentage }}%"></div>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label class="form-label" for="progress">Progress (%)</label>
+                <input type="range" id="progress" name="progress" min="0" max="100" value="{{ progress.progress_percentage|default:0 }}" class="form-input" style="padding: 0.5rem;" onchange="document.getElementById('progress-value').textContent = this.value">
+                <span id="progress-value" style="color: rgba(255, 255, 255, 0.6); margin-top: 0.5rem; display: block;">{{ progress.progress_percentage|default:0 }}%</span>
+            </div>
+
+            <div class="form-group">
+                <label style="display: flex; align-items: center; gap: 0.5rem; color: rgba(255, 255, 255, 0.8); font-weight: 600; cursor: pointer;">
+                    <input type="checkbox" name="completed" value="true" {% if progress.is_completed %}checked{% endif %} style="width: 20px; height: 20px; cursor: pointer;">
+                    Mark as Completed
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="notes">Notes (Optional)</label>
+                <textarea id="notes" name="notes" class="form-input textarea">{{ progress.notes|default:"" }}</textarea>
+            </div>
+
+            <button type="submit" class="submit-btn">💾 Save Progress</button>
+        </form>
+    </div>
+
+    <!-- Feedback Section -->
+    <div class="feedback-section">
+        <h2 class="section-title" style="color: #f9a8d4;">📝 Your Feedback</h2>
+        
+        {% if feedback %}
+        <div class="existing-feedback">
+            <span class="feedback-type">{{ feedback.get_feedback_type_display }}</span>
+            <p class="description-text" style="margin-top: 0.5rem;">{{ feedback.comment }}</p>
+        </div>
+        <p style="color: rgba(255, 255, 255, 0.6); margin-bottom: 1.5rem;">Update your feedback below:</p>
+        {% endif %}
+
+        <form method="post" action="{% url 'submit_feedback' recommendation.id %}">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label class="form-label" for="feedback">How helpful is this recommendation?</label>
+                <select id="feedback" name="feedback_type" class="form-select">
+                    <option value="helpful" {% if feedback.feedback_type == 'helpful' %}selected{% endif %}>👍 Helpful</option>
+                    <option value="not_helpful" {% if feedback.feedback_type == 'not_helpful' %}selected{% endif %}>👎 Not Helpful</option>
+                    <option value="interested" {% if feedback.feedback_type == 'interested' %}selected{% endif %}>👀 Interested</option>
+                    <option value="already_done" {% if feedback.feedback_type == 'already_done' %}selected{% endif %}>✓ Already Done</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="comment">Comments (Optional)</label>
+                <textarea id="comment" name="comment" class="form-input textarea">{{ feedback.comment|default:"" }}</textarea>
+            </div>
+
+            <button type="submit" class="submit-btn">Send Feedback</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    // Update progress value display in real-time
+    document.getElementById('progress').addEventListener('input', function() {
+        document.getElementById('progress-value').textContent = this.value + '%';
+    });
+</script>
+{% endblock %}

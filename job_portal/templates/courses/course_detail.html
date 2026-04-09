@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}{{ course.title }} | Academy{% endblock %}
+
+{% block content %}
+<style>
+    .detail-scene {
+        padding: 4rem 1rem;
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .glass-box {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(25px);
+        -webkit-backdrop-filter: blur(25px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 40px;
+        padding: 4rem;
+    }
+
+    .status-banner {
+        padding: 1rem 2rem;
+        background: rgba(34, 197, 94, 0.1);
+        border: 1px solid rgba(34, 197, 94, 0.2);
+        color: #86efac;
+        border-radius: 20px;
+        margin-bottom: 3rem;
+        font-weight: 700;
+        text-align: center;
+    }
+
+    .cta-row {
+        margin-top: 4rem;
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+    }
+
+    .price-tag {
+        font-size: 3rem;
+        font-weight: 800;
+        color: #fff;
+    }
+</style>
+
+<div class="detail-scene">
+    <div class="glass-box">
+        {% if is_purchased %}
+        <div class="status-banner">✓ ACCESS GRANTED: Course Unlocked</div>
+        {% endif %}
+
+        <h1 class="gradient-text" style="font-size: 3rem; margin-bottom: 1.5rem;">{{ course.title }}</h1>
+        <p style="font-size: 1.25rem; color: rgba(255,255,255,0.7); line-height: 1.6; margin-bottom: 3rem;">{{ course.description }}</p>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem;">
+            <div>
+                <span style="font-size: 0.75rem; color: rgba(255,255,255,0.4); text-transform: uppercase;">Instructor</span>
+                <p style="font-weight: 700;">{{ course.instructor }}</p>
+            </div>
+            <div>
+                <span style="font-size: 0.75rem; color: rgba(255,255,255,0.4); text-transform: uppercase;">Duration</span>
+                <p style="font-weight: 700;">{{ course.duration }}</p>
+            </div>
+            <div>
+                <span style="font-size: 0.75rem; color: rgba(255,255,255,0.4); text-transform: uppercase;">Certificate</span>
+                <p style="font-weight: 700;">Included</p>
+            </div>
+        </div>
+
+        <div class="cta-row">
+            {% if is_purchased %}
+            <a href="{% url 'course_learning' course.pk %}" class="btn primary-btn" style="padding: 1.5rem 3rem; font-size: 1.2rem;">Start Learning →</a>
+            {% else %}
+            <span class="price-tag">₹{{ course.price|floatformat:0 }}</span>
+            <form action="{% url 'purchase_course' course.pk %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn primary-btn" style="padding: 1.5rem 3rem; font-size: 1.2rem;">Purchase Program Now</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

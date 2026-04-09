@@ -256,7 +256,7 @@
         <div class="page__center">
             <main class="glass-card">
                 <h1>Welcome back</h1>
-                <p class="subtitle">Log in with your email and password.</p>
+                <p class="subtitle">Log in with your USN and password.</p>
 
                 {% if messages %}
                 <ul class="messages">
@@ -272,13 +272,17 @@
                     <div class="non-field-errors">{{ form.non_field_errors }}</div>
                     {% endif %}
 
-                    <label class="field-label" for="id_username">Email</label>
+                    <label class="field-label" for="id_username">USN</label>
                     {{ form.username }}
                     {% if form.username.errors %}<ul class="errorlist">{% for e in form.username.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
 
                     <label class="field-label" for="id_password">Password</label>
                     {{ form.password }}
                     {% if form.password.errors %}<ul class="errorlist">{% for e in form.password.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                    
+                    <div style="text-align: right; margin-top: 0.5rem;">
+                        <a href="{% url 'password_reset' %}" style="font-size: 0.8rem; color: #a78bfa; text-decoration: none; font-weight: 500;">Forgot password?</a>
+                    </div>
 
                     {% if request.GET.next %}
                     <input type="hidden" name="next" value="{{ request.GET.next }}">

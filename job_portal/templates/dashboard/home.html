@@ -124,32 +124,32 @@
 
         <div class="card-grid">
             <!-- User Profile Full Width Card -->
-            <div class="dash-card profile-summary" style="grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2rem;">
-                <div style="flex: 1; min-width: 250px;">
-                    <h3 style="border-bottom: none; margin-bottom: 0.5rem; font-size: 1.5rem;">🎓 Academic Profile</h3>
-                    <div style="font-size: 3.5rem; font-weight: 800; color: #fff;">{{ user.academic_scores|default:"N/A" }}</div>
-                    <p class="subtext" style="color: rgba(255,255,255,0.6); font-size: 1rem;">Cumulative Academic Score / CGPA</p>
+            <div class="dash-card profile-summary" style="grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2rem; background: linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(79, 70, 229, 0.2)); border: 1px solid rgba(255,255,255,0.2);">
+                <div style="flex: 1; min-width: 250px; display: flex; flex-direction: column; justify-content: center; align-items: center; border-right: 1px solid rgba(255,255,255,0.1); padding-right: 2rem;">
+                    <h3 style="border-bottom: none; margin-bottom: 0.5rem; font-size: 1.2rem; color: #fff;">🏆 Academic Standing</h3>
+                    <div style="font-size: 2.8rem; font-weight: 800; color: #fff; text-shadow: 0 0 20px rgba(124, 58, 237, 0.5);">{{ user.academic_scores|linebreaksbr|default:"N/A" }}</div>
+                    <p class="subtext" style="color: rgba(255,255,255,0.8); font-size: 0.9rem; text-align: center; margin-top: 0.5rem;">Current Scores & GPA</p>
                 </div>
-                <div style="flex: 2; min-width: 300px; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; border-left: 1px solid rgba(255,255,255,0.1); padding-left: 2rem;">
+                <div style="flex: 2; min-width: 300px; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; padding-left: 1rem;">
                     <div>
-                        <strong style="color: #d4a5ff; font-size: 0.85rem; text-transform: uppercase;">Name</strong><br>
-                        <span style="font-size: 1.1rem;">{{ user.name }}</span>
+                        <strong style="color: #d4a5ff; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 5px;">👤 Name</strong>
+                        <span style="font-size: 1.2rem; font-weight: 600; color: #fff;">{{ user.name }}</span>
                     </div>
                     <div>
-                        <strong style="color: #d4a5ff; font-size: 0.85rem; text-transform: uppercase;">USN</strong><br>
-                        <span style="font-size: 1.1rem;">{{ user.USN }}</span>
+                        <strong style="color: #d4a5ff; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 5px;">🆔 USN</strong>
+                        <span style="font-size: 1.2rem; font-weight: 600; color: #fff;">{{ user.USN }}</span>
                     </div>
                     <div>
-                        <strong style="color: #d4a5ff; font-size: 0.85rem; text-transform: uppercase;">Email</strong><br>
-                        <span style="font-size: 1.1rem;">{{ user.email }}</span>
+                        <strong style="color: #d4a5ff; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 5px;">🛠️ Skills</strong>
+                        <span style="font-size: 1rem; color: #e2e8f0;">{{ user.skills|default:"None listed" }}</span>
                     </div>
                     <div>
-                        <strong style="color: #d4a5ff; font-size: 0.85rem; text-transform: uppercase;">Skills</strong><br>
-                        <span style="font-size: 1.1rem;">{{ user.skills|default:"None listed" }}</span>
+                        <strong style="color: #d4a5ff; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 5px;">📞 Phone</strong>
+                        <span style="font-size: 1rem; color: #e2e8f0;">{{ user.phone|default:"N/A" }}</span>
                     </div>
-                    <div style="grid-column: 1 / -1;">
-                        <strong style="color: #d4a5ff; font-size: 0.85rem; text-transform: uppercase;">Achievements</strong><br>
-                        <span style="white-space: pre-wrap; font-size: 1.05rem;">{{ user.achievements|default:"None listed" }}</span>
+                    <div style="grid-column: 1 / -1; background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.05);">
+                        <strong style="color: #d4a5ff; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 5px; margin-bottom: 0.5rem;">🌟 Achievements & Honors</strong>
+                        <div style="white-space: pre-wrap; font-size: 1rem; color: #f1f5f9; line-height: 1.6;">{{ user.achievements|linebreaksbr|default:"No achievements added yet." }}</div>
                     </div>
                 </div>
             </div>

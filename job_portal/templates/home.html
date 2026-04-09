@@ -1,271 +1,402 @@
 {% extends "base.html" %}
 
-{% block title %}Home | Job Portal{% endblock %}
+{% block title %}Home | Talentis Job Portal{% endblock %}
 
 {% block content %}
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
+    :root {
+        --primary: #6366f1;
+        --secondary: #ec4899;
+        --bg-dark: #0c021b;
+        --glass: rgba(255, 255, 255, 0.03);
+        --glass-border: rgba(255, 255, 255, 0.1);
+    }
+
     .hp-scene {
-        font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+        font-family: 'Plus Jakarta Sans', sans-serif;
         position: relative;
         width: 100%;
-        min-height: 78vh;
+        min-height: 90vh;
         display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
-        padding: 1.5rem 0.75rem;
-        margin: 0 auto;
+        padding: 4rem 1rem;
+        overflow: hidden;
     }
 
-    .hp-gradient {
-        position: absolute;
-        inset: -1.5rem;
-        border-radius: 40px;
-        z-index: 0;
-        background: linear-gradient(
-            125deg,
-            #0a0118 0%,
-            #2e1065 16%,
-            #4c1d95 32%,
-            #be185d 48%,
-            #0e7490 64%,
-            #312e81 80%,
-            #500724 100%
-        );
-        background-size: 450% 450%;
-        animation: hpGradMove 22s ease infinite;
-        box-shadow:
-            inset 0 0 100px rgba(236, 72, 153, 0.18),
-            inset 0 0 80px rgba(56, 189, 248, 0.08);
-    }
-
-    @keyframes hpGradMove {
-        0%, 100% { background-position: 0% 40%; }
-        50% { background-position: 100% 60%; }
-    }
-
-    .hp-blobs {
+    /* Animated Background */
+    .hp-bg {
         position: absolute;
         inset: 0;
-        z-index: 1;
-        pointer-events: none;
-        overflow: hidden;
-        border-radius: 32px;
+        z-index: 0;
+        background: radial-gradient(circle at 50% 50%, #1a0a2e 0%, #0c021b 100%);
     }
 
-    .hp-blob {
+    .orb {
         position: absolute;
         border-radius: 50%;
-        filter: blur(56px);
-        opacity: 0.52;
-        mix-blend-mode: screen;
+        filter: blur(100px);
+        opacity: 0.5;
+        z-index: 1;
+        pointer-events: none;
+        animation: float 20s infinite alternate ease-in-out;
     }
 
-    .hp-b1 {
-        width: 280px;
-        height: 280px;
-        background: radial-gradient(circle at 35% 35%, #f472b6, #a855f7 50%, transparent 68%);
-        top: -12%;
-        left: -10%;
-        animation: hpFloatA 15s ease-in-out infinite;
+    .orb-1 { width: 500px; height: 500px; background: var(--primary); top: -100px; left: -100px; }
+    .orb-2 { width: 400px; height: 400px; background: var(--secondary); bottom: -100px; right: -100px; animation-delay: -5s; }
+    .orb-3 { width: 300px; height: 300px; background: #06b6d4; top: 40%; left: 60%; animation-delay: -10s; }
+
+    @keyframes float {
+        0% { transform: translate(0, 0) scale(1); }
+        100% { transform: translate(50px, 100px) scale(1.2); }
     }
 
-    .hp-b2 {
-        width: 320px;
-        height: 320px;
-        background: radial-gradient(circle at 60% 40%, #22d3ee, #6366f1 55%, transparent 70%);
-        top: 35%;
-        right: -15%;
-        animation: hpFloatB 18s ease-in-out infinite;
-        animation-delay: -3s;
-    }
-
-    .hp-b3 {
-        width: 220px;
-        height: 220px;
-        background: radial-gradient(circle at 50% 50%, #e879f9, #d946ef 45%, transparent 65%);
-        bottom: -8%;
-        left: 15%;
-        animation: hpFloatC 13s ease-in-out infinite;
-        animation-delay: -5s;
-    }
-
-    .hp-b4 {
-        width: 200px;
-        height: 200px;
-        background: radial-gradient(circle at 40% 60%, #38bdf8, #818cf8 50%, transparent 68%);
-        top: 8%;
-        right: 18%;
-        animation: hpFloatD 17s ease-in-out infinite;
-        animation-delay: -7s;
-    }
-
-    .hp-b5 {
-        width: 180px;
-        height: 180px;
-        background: radial-gradient(circle at 50% 50%, #facc15, #f97316 40%, transparent 62%);
-        bottom: 25%;
-        right: 8%;
-        opacity: 0.35;
-        animation: hpFloatA 20s ease-in-out infinite reverse;
-        animation-delay: -2s;
-    }
-
-    @keyframes hpFloatA {
-        0%, 100% { transform: translate(0, 0) scale(1); }
-        50% { transform: translate(28px, 36px) scale(1.1); }
-    }
-
-    @keyframes hpFloatB {
-        0%, 100% { transform: translate(0, 0) scale(1) rotate(0deg); }
-        50% { transform: translate(-32px, -28px) scale(1.14) rotate(6deg); }
-    }
-
-    @keyframes hpFloatC {
-        0%, 100% { transform: translate(0, 0) scale(1); }
-        40% { transform: translate(38px, -30px) scale(1.08); }
-        80% { transform: translate(-22px, 18px) scale(0.94); }
-    }
-
-    @keyframes hpFloatD {
-        0%, 100% { transform: translate(0, 0) scale(1); }
-        50% { transform: translate(20px, 42px) scale(1.12); }
-    }
-
-    .hp-card {
+    /* Hero Section */
+    .hero-content {
         position: relative;
         z-index: 2;
-        width: 100%;
-        max-width: 540px;
-        padding: 2.75rem 2.35rem;
-        background: rgba(255, 255, 255, 0.1);
-        backdrop-filter: blur(26px);
-        -webkit-backdrop-filter: blur(26px);
-        border: 1px solid rgba(255, 255, 255, 0.24);
-        border-radius: 32px;
-        box-shadow:
-            0 32px 64px -16px rgba(0, 0, 0, 0.55),
-            0 0 0 1px rgba(255, 255, 255, 0.06) inset,
-            0 0 80px rgba(168, 85, 247, 0.15),
-            0 0 120px rgba(34, 211, 238, 0.06);
-    }
-
-    .hp-card .hero {
         text-align: center;
+        max-width: 900px;
+        margin-bottom: 4rem;
     }
 
-    .hp-card .hero h1 {
-        font-size: clamp(2.1rem, 5vw, 3.25rem);
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0.6rem 1.25rem;
+        background: rgba(99, 102, 241, 0.1);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: 999px;
+        color: #a5b4fc;
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 2rem;
+        backdrop-filter: blur(10px);
+        animation: fadeInUp 0.8s ease-out;
+    }
+
+    .hero-content h1 {
+        font-size: clamp(3rem, 8vw, 5.5rem);
         font-weight: 800;
-        line-height: 1.1;
-        margin-bottom: 1rem;
-        letter-spacing: -0.03em;
-        background: linear-gradient(135deg, #fff 0%, #e9d5ff 35%, #fda4af 65%, #a5f3fc 100%);
+        line-height: 1;
+        letter-spacing: -0.05em;
+        margin-bottom: 1.5rem;
+        background: linear-gradient(to bottom right, #fff 30%, #a5b4fc, #f472b6);
         -webkit-background-clip: text;
         background-clip: text;
         -webkit-text-fill-color: transparent;
-        text-shadow: none;
-        filter: drop-shadow(0 4px 24px rgba(168, 85, 247, 0.35));
+        animation: fadeInUp 1s ease-out 0.2s both;
     }
 
-    .hp-card .hero p {
-        font-size: 1.05rem;
-        line-height: 1.6;
-        color: rgba(237, 233, 254, 0.88);
-        margin-bottom: 2rem;
-        max-width: 28rem;
-        margin-left: auto;
-        margin-right: auto;
+    .hero-content p {
+        font-size: 1.4rem;
+        color: rgba(255, 255, 255, 0.6);
+        max-width: 650px;
+        margin: 0 auto 3rem;
+        line-height: 1.5;
+        animation: fadeInUp 1.2s ease-out 0.4s both;
     }
 
-    .hp-card .hero-actions {
+    .hero-actions {
         display: flex;
-        flex-wrap: wrap;
-        gap: 1rem;
+        gap: 1.5rem;
         justify-content: center;
-        align-items: center;
+        animation: fadeInUp 1.4s ease-out 0.6s both;
     }
 
-    .hp-card .btn {
-        padding: 0.85rem 1.65rem;
-        border-radius: 999px;
-        font-weight: 600;
-        font-size: 1rem;
+    .btn-hero {
+        padding: 1.25rem 2.5rem;
+        border-radius: 24px;
+        font-weight: 700;
+        font-size: 1.15rem;
         text-decoration: none;
-        transition:
-            transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
-            box-shadow 0.28s ease,
-            filter 0.28s ease,
-            background 0.35s ease,
-            border-color 0.35s ease,
-            color 0.28s ease;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
-    .hp-card .primary-btn {
-        background: linear-gradient(135deg, #a855f7 0%, #6366f1 45%, #ec4899 100%);
-        background-size: 200% 200%;
+    .btn-hero.primary {
+        background: #fff;
+        color: #000;
+        box-shadow: 0 20px 40px rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-hero.primary:hover {
+        transform: scale(1.05) translateY(-5px);
+        box-shadow: 0 25px 50px rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-hero.secondary {
+        background: rgba(255, 255, 255, 0.05);
         color: #fff;
-        border: 1px solid rgba(255, 255, 255, 0.25);
-        box-shadow:
-            0 12px 32px -8px rgba(168, 85, 247, 0.55),
-            0 0 0 1px rgba(255, 255, 255, 0.12) inset;
-    }
-
-    .hp-card .primary-btn:hover {
-        transform: scale(1.05) translateY(-3px);
-        background-position: 100% 50%;
-        box-shadow:
-            0 18px 40px -6px rgba(236, 72, 153, 0.5),
-            0 0 40px rgba(99, 102, 241, 0.35);
-        filter: brightness(1.08);
-    }
-
-    .hp-card .primary-btn:active {
-        transform: scale(0.98) translateY(0);
-    }
-
-    .hp-card .secondary-btn {
-        background: rgba(255, 255, 255, 0.08);
-        color: rgba(255, 255, 255, 0.95);
-        border: 1px solid rgba(255, 255, 255, 0.22);
+        border: 1px solid rgba(255, 255, 255, 0.1);
         backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
     }
 
-    .hp-card .secondary-btn:hover {
-        transform: scale(1.04) translateY(-2px);
-        background: rgba(255, 255, 255, 0.18);
-        border-color: rgba(244, 114, 182, 0.55);
+    .btn-hero.secondary:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateY(-3px);
+    }
+
+    /* Bento Grid Section */
+    .bento-section {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 4rem 1rem;
+    }
+
+    .bento-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-rows: repeat(2, 320px);
+        gap: 1.5rem;
+    }
+
+    .bento-card {
+        background: var(--glass);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: 40px;
+        padding: 2.5rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .bento-card:hover {
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(255, 255, 255, 0.2);
+        transform: translateY(-10px) scale(1.02);
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+    }
+
+    .bento-card h3 {
+        font-size: 1.75rem;
+        font-weight: 700;
         color: #fff;
-        box-shadow:
-            0 12px 32px rgba(0, 0, 0, 0.25),
-            0 0 28px rgba(56, 189, 248, 0.2);
+        margin-bottom: 0.75rem;
     }
 
-    .hp-card .secondary-btn:active {
-        transform: scale(0.98);
+    .bento-card p {
+        font-size: 1rem;
+        color: rgba(255, 255, 255, 0.5);
+        line-height: 1.6;
+    }
+
+    .bento-icon {
+        font-size: 3rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .item-large { grid-column: span 2; grid-row: span 2; background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), transparent); }
+    .item-wide { grid-column: span 2; background: linear-gradient(135deg, rgba(236, 72, 153, 0.1), transparent); }
+    .item-stats { background: linear-gradient(135deg, rgba(6, 182, 212, 0.1), transparent); }
+
+    .stat-number {
+        font-size: 3.5rem;
+        font-weight: 800;
+        color: #fff;
+        display: block;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Placement Cell Banner */
+    .placement-banner-section {
+        width: 100%;
+        max-width: 1200px;
+        margin: 6rem auto;
+        padding: 0 1rem;
+    }
+
+    .placement-banner {
+        position: relative;
+        width: 100%;
+        border-radius: 48px;
+        overflow: hidden;
+        aspect-ratio: 21 / 9;
+        display: flex;
+        align-items: center;
+        padding: 5rem;
+        background: #000;
+        box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6);
+    }
+
+    .placement-banner img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.5;
+        transition: transform 0.8s ease;
+    }
+
+    .placement-banner:hover img {
+        transform: scale(1.05);
+    }
+
+    .placement-banner::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, #000 20%, transparent 100%);
+        z-index: 1;
+    }
+
+    .placement-info {
+        position: relative;
+        z-index: 2;
+        max-width: 500px;
+    }
+
+    .placement-info h2 {
+        font-size: 3.5rem;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 1.5rem;
+        line-height: 1.1;
+    }
+
+    .placement-info p {
+        font-size: 1.2rem;
+        color: rgba(255, 255, 255, 0.7);
+        margin-bottom: 2.5rem;
+    }
+
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 1024px) {
+        .bento-grid {
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: auto;
+        }
+        .item-large, .item-wide { grid-column: span 2; height: 350px; }
+        .stat-card { grid-column: span 1; height: 320px; }
+        .placement-banner { aspect-ratio: 16 / 9; padding: 2rem; }
+        .placement-info h2 { font-size: 2.5rem; }
+    }
+
+    @media (max-width: 768px) {
+        .hero-actions { flex-direction: column; }
+        .stat-card { grid-column: span 2; }
     }
 </style>
 
 <div class="hp-scene">
-    <div class="hp-gradient" aria-hidden="true"></div>
-    <div class="hp-blobs" aria-hidden="true">
-        <div class="hp-blob hp-b1"></div>
-        <div class="hp-blob hp-b2"></div>
-        <div class="hp-blob hp-b3"></div>
-        <div class="hp-blob hp-b4"></div>
-        <div class="hp-blob hp-b5"></div>
+    <div class="hp-bg"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <!-- Hero -->
+    <div class="hero-content">
+        <div class="hero-badge">
+            <span style="display: inline-block; width: 8px; height: 8px; background: #22c55e; border-radius: 50%; box-shadow: 0 0 10px #22c55e;"></span>
+            GM University Exclusive
+        </div>
+        <h1>Elevate Your Career Path.</h1>
+        <p>A high-performance job ecosystem specifically engineered for the graduates of <span class="gradient-indigo">GM University</span>. Where talent meets opportunity.</p>
+        <div class="hero-actions">
+            <a href="/signup/" class="btn-hero primary">Initialize Profile</a>
+            <a href="/jobs/" class="btn-hero secondary">Browse Opportunities</a>
+        </div>
     </div>
-    <div class="hp-card">
-        <div class="hero">
-            <h1>Find Your Dream Job Today</h1>
-            <p>Connecting top talent with the best companies around the world.</p>
-            <div class="hero-actions">
-                <a href="{% url 'signup' %}" class="btn primary-btn">Get Started</a>
-                <a href="/jobs/" class="btn secondary-btn">Browse Jobs</a>
-                <a href="/trends/" class="btn secondary-btn">View Market Trends</a>
+
+    <!-- Features Bento -->
+    <div class="bento-section">
+        <div class="bento-grid">
+            <!-- AI Matching -->
+            <div class="bento-card item-large">
+                <div class="bento-top">
+                    <div class="bento-icon">🧠</div>
+                    <h3 class="gradient-indigo">Neural Skill Analysis</h3>
+                    <p>Our sophisticated AI matching engine processes your technical DNA to surface roles that align perfectly with your potential.</p>
+                </div>
+                <div class="bento-bottom">
+                    <div style="display: flex; gap: 8px; margin-top: 2rem;">
+                        <span style="padding: 4px 12px; background: rgba(99, 102, 241, 0.2); border-radius: 8px; font-size: 0.75rem; color: #a5b4fc; font-weight: 700;">80% ACCURACY</span>
+                        <span style="padding: 4px 12px; background: rgba(236, 72, 153, 0.2); border-radius: 8px; font-size: 0.75rem; color: #f472b6; font-weight: 700;">LLM POWERED</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Verified Companies -->
+            <div class="bento-card item-wide">
+                <div class="bento-icon">🛡️</div>
+                <div>
+                    <h3>Direct-to-Employer</h3>
+                    <p>Bypass the noise. Every company on our platform has been vetted and approved by GMIT placement authorities.</p>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="bento-card item-stats">
+                <div>
+                    <span class="stat-number gradient-pink">700+</span>
+                    <h3>Active Jobs</h3>
+                    <p>Curated listings for final year BCA students.</p>
+                </div>
+            </div>
+
+            <!-- Resume -->
+            <div class="bento-card item-stats">
+                <div class="bento-icon">⚡</div>
+                <div>
+                    <h3 class="gradient-cyan">Resume 2.0</h3>
+                    <p>Interactive PDF profiles that Recruiters actually use.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Strategic Path -->
+    <div style="width: 100%; max-width: 1200px; margin: 4rem auto; padding: 0 1rem;">
+        <h2 style="font-size: 2.5rem; font-weight: 800; text-align: center; margin-bottom: 3rem; background: linear-gradient(to right, #fff, #a5b4fc); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">Your Career Trajectory</h2>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem;">
+            <div class="bento-card" style="height: auto; padding: 2rem;">
+                <div style="color: var(--primary); font-weight: 800; margin-bottom: 1rem;">01. INITIALIZE</div>
+                <h4 style="color: #fff; font-size: 1.25rem; margin-bottom: 0.5rem;">Sync Academic Profile</h4>
+                <p style="font-size: 0.85rem;">Input your USN to unlock your academic achievements and verified skill credits automatically.</p>
+            </div>
+            <div class="bento-card" style="height: auto; padding: 2rem;">
+                <div style="color: var(--secondary); font-weight: 800; margin-bottom: 1rem;">02. ANALYZE</div>
+                <h4 style="color: #fff; font-size: 1.25rem; margin-bottom: 0.5rem;">Match Tech Stack</h4>
+                <p style="font-size: 0.85rem;">Our AI correlates your skills with live market trends to find high-growth placement opportunities.</p>
+            </div>
+            <div class="bento-card" style="height: auto; padding: 2rem;">
+                <div style="color: #22c55e; font-weight: 800; margin-bottom: 1rem;">03. EXECUTE</div>
+                <h4 style="color: #fff; font-size: 1.25rem; margin-bottom: 0.5rem;">Direct Placement</h4>
+                <p style="font-size: 0.85rem;">Secure on-campus interviews and formalize your employment with the GMIT T&P department.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Placement Banner -->
+    <div class="placement-banner-section">
+        <div class="placement-banner">
+            <img src="/media/gmu_placement_banner_1775707026857.png" alt="GM University Campus">
+            <div class="placement-info">
+                <div class="hero-badge" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); color: #fff; margin-bottom: 1.5rem;">
+                    Placement Cell 2024
+                </div>
+                <h2>GM University Placement Cell</h2>
+                <p>Access on-campus drives, direct interview scheduling, and official T&P announcements in one unified command center.</p>
+                <a href="{% url 'about' %}" class="btn-hero secondary">Enter Command Center</a>
             </div>
         </div>
     </div>

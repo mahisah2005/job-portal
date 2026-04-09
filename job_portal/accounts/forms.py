@@ -6,7 +6,12 @@ from .models import CustomUser
 
 
 class SignUpForm(forms.ModelForm):
-    """Sign up with name, email, and password (email is used as login / USN)."""
+    """Sign up with name, USN, and password."""
+    USN = forms.CharField(
+        label='USN',
+        max_length=254,
+        widget=forms.TextInput(attrs={'placeholder': 'Enter your USN', 'autocomplete': 'username'}),
+    )
     password = forms.CharField(
         label='Password',
         widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}),
@@ -18,16 +23,13 @@ class SignUpForm(forms.ModelForm):
 
     class Meta:
         model = CustomUser
-        fields = ['name', 'email']
-        widgets = {
-            'email': forms.EmailInput(attrs={'autocomplete': 'email'}),
-        }
+        fields = ['name', 'USN']
 
-    def clean_email(self):
-        email = self.cleaned_data['email'].strip().lower()
-        if CustomUser.objects.filter(USN__iexact=email).exists():
-            raise forms.ValidationError('An account with this email already exists.')
-        return email
+    def clean_USN(self):
+        USN = self.cleaned_data['USN'].strip().upper() # Normalized USN
+        if CustomUser.objects.filter(USN__iexact=USN).exists():
+            raise forms.ValidationError('An account with this USN already exists.')
+        return USN
 
     def clean_password(self):
         password = self.cleaned_data['password']
@@ -44,23 +46,22 @@ class SignUpForm(forms.ModelForm):
 
     def save(self, commit=True):
         user = super().save(commit=False)
-        email = self.cleaned_data['email']
-        user.USN = email
-        user.email = email
+        USN = self.cleaned_data['USN']
+        user.USN = USN
         user.set_password(self.cleaned_data['password'])
         if commit:
             user.save()
         return user
 
 
-class EmailLoginForm(AuthenticationForm):
+class USNLoginForm(AuthenticationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['username'].label = 'Email'
-        self.fields['username'].widget = forms.EmailInput(
+        self.fields['username'].label = 'USN'
+        self.fields['username'].widget = forms.TextInput(
             attrs={
-                'placeholder': 'you@example.com',
-                'autocomplete': 'email',
+                'placeholder': 'Enter your USN',
+                'autocomplete': 'username',
             }
         )
 
@@ -68,4 +69,4 @@ class EmailLoginForm(AuthenticationForm):
 class CustomUserChangeForm(UserChangeForm):
     class Meta:
         model = CustomUser
-        fields = ('USN', 'name', 'email', 'phone', 'skills', 'academic_scores', 'achievements')
+        fields = ('USN', 'name', 'phone', 'skills', 'academic_scores', 'achievements')

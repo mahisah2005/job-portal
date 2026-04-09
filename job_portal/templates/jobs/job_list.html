@@ -1,238 +1,205 @@
-{% extends 'base.html' %}
-{% block title %}Jobs | Job Portal{% endblock %}
+{% extends "base.html" %}
+{% load custom_filters %}
+
+{% block title %}Neural Career Matching | Talentis{% endblock %}
 
 {% block content %}
 <style>
-/* Override base layout to mimic dashboard flex layout */
-.content {
-    padding: 0 !important;
-    justify-content: flex-start !important;
-    align-items: flex-start !important;
-}
+    .jobs-layout {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 2.5rem;
+        padding: 3rem 0;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
 
-.job-layout {
-    display: flex;
-    width: 100%;
-    min-height: 100%;
-}
+    .filter-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
 
-/* Sidebar filter section */
-.filter-sidebar {
-    width: 280px;
-    background: rgba(0,0,0,0.2);
-    border-right: 1px solid rgba(255,255,255,0.1);
-    padding: 2rem 1.5rem;
-    display: flex;
-    flex-direction: column;
-}
+    .glass-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(25px);
+        -webkit-backdrop-filter: blur(25px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 32px;
+        padding: 2rem;
+    }
 
-.filter-sidebar h3 {
-    margin-bottom: 1.5rem;
-    color: #fff;
-    border-bottom: 1px solid rgba(255,255,255,0.2);
-    padding-bottom: 0.5rem;
-}
+    .search-input {
+        width: 100%;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        padding: 1rem;
+        border-radius: 16px;
+        color: #fff;
+        margin-bottom: 1rem;
+        outline: none;
+    }
 
-.filter-form {
-    display: flex;
-    flex-direction: column;
-    gap: 1.2rem;
-}
+    .job-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 32px;
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
 
-.filter-group {
-    display: flex;
-    flex-direction: column;
-    text-align: left;
-}
+    .job-card:hover {
+        transform: scale(1.02);
+        background: rgba(255, 255, 255, 0.06);
+        border-color: var(--primary);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
 
-.filter-group label {
-    margin-bottom: 0.4rem;
-    color: rgba(255,255,255,0.8);
-    font-size: 0.9rem;
-}
+    .job-info h3 { font-size: 1.5rem; color: #fff; margin-bottom: 0.5rem; }
+    .job-meta { display: flex; gap: 1.5rem; color: rgba(255,255,255,0.5); font-size: 0.9rem; }
 
-.filter-group select, .filter-group input {
-    padding: 0.6rem;
-    border-radius: 6px;
-    border: 1px solid rgba(255,255,255,0.2);
-    background: rgba(255,255,255,0.1);
-    color: white;
-}
-.filter-group select option {
-    background: #170d42; 
-    color: white;
-}
+    .action-group { display: flex; gap: 1rem; align-items: center; }
 
-.job-main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-}
+    .btn-save {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
 
-/* Search Bar on Top */
-.search-header {
-    padding: 2rem;
-    border-bottom: 1px solid rgba(255,255,255,0.1);
-    display: flex;
-    justify-content: center;
-}
+    .btn-save.active { background: #ef4444; border-color: #ef4444; }
 
-.search-field {
-    width: 100%;
-    max-width: 600px;
-    display: flex;
-    gap: 0.5rem;
-}
+    .tag {
+        font-size: 0.7rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        padding: 4px 10px;
+        border-radius: 6px;
+        margin-right: 8px;
+    }
 
-.search-field input {
-    flex: 1;
-    padding: 0.8rem 1.2rem;
-    border-radius: 50px;
-    border: 1px solid rgba(255,255,255,0.3);
-    background: rgba(255,255,255,0.05);
-    color: white;
-    font-size: 1rem;
-}
+    .tag-gov { background: rgba(234, 179, 8, 0.15); color: #facc15; }
+    .tag-pvt { background: rgba(99, 102, 241, 0.15); color: #a5b4fc; }
 
-/* Job Cards Container */
-.jobs-container {
-    padding: 2rem;
-    
-}
-
-.job-card {
-    background: rgba(0,0,0,0.4);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 12px;
-    padding: 1.5rem;
-    margin-bottom: 1.5rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    transition: transform 0.3s, box-shadow 0.3s;
-    text-align: left;
-}
-
-.job-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 20px rgba(0,0,0,0.3);
-}
-
-.job-card-details h4 {
-    font-size: 1.4rem;
-    color: #fff;
-    margin-bottom: 0.3rem;
-}
-
-.job-card-details .company {
-    color: #d4a5ff;
-    font-weight: 600;
-    margin-bottom: 0.8rem;
-    display: flex;
-    gap: 1rem;
-}
-.tag {
-    background: rgba(255,255,255,0.15);
-    padding: 0.2rem 0.6rem;
-    border-radius: 4px;
-    font-size: 0.8rem;
-    color: #fff;
-}
-.tag.govt { background: #4f46e5; }
-.tag.pvt { background: #10b981; }
-
-.job-meta {
-    display: flex;
-    gap: 1.5rem;
-    color: rgba(255,255,255,0.7);
-    font-size: 0.9rem;
-    margin-bottom: 0.8rem;
-}
-
+    @media (max-width: 1100px) {
+        .jobs-layout { grid-template-columns: 1fr; }
+        .filter-sidebar { display: none; }
+    }
 </style>
 
-<div class="job-layout">
-
-    <!-- Filters Sidebar -->
-    <div class="filter-sidebar">
-        <h3>🎯 Filter Jobs</h3>
-        <form method="GET" action="" class="filter-form">
-            <!-- Retain current search value -->
-            {% if search_query %}
-            <input type="hidden" name="search" value="{{ search_query }}">
-            {% endif %}
+<div class="jobs-layout">
+    <!-- Sidebar -->
+    <aside class="filter-sidebar">
+        <form action="" method="get" class="glass-card">
+            <h3 style="margin-bottom: 1.5rem;">Job Discovery</h3>
+            <input type="text" name="q" value="{{ query }}" placeholder="Role or Skill..." class="search-input">
+            <input type="text" name="location" value="{{ location }}" placeholder="Location..." class="search-input">
             
-            <div class="filter-group">
-                <label>Job Type</label>
-                <select name="job_type">
-                    <option value="">All Types</option>
-                    <option value="Government" {% if selected_type == "Government" %}selected{% endif %}>Government</option>
-                    <option value="Private" {% if selected_type == "Private" %}selected{% endif %}>Private</option>
-                </select>
-            </div>
+            <h4 style="font-size: 0.8rem; text-transform: uppercase; color: rgba(255,255,255,0.4); margin: 1.5rem 0 1rem;">Employment Type</h4>
+            <select name="type" class="search-input">
+                <option value="">All Types</option>
+                <option value="Full-time" {% if type == 'Full-time' %}selected{% endif %}>Full-time</option>
+                <option value="Internship" {% if type == 'Internship' %}selected{% endif %}>Internship</option>
+            </select>
             
-            <div class="filter-group">
-                <label>Location</label>
-                <input type="text" name="location" value="{{ selected_location }}" placeholder="e.g. Bangalore">
-            </div>
-            
-            <div class="filter-group">
-                <label>Skills Required</label>
-                <input type="text" name="skills" value="{{ selected_skills }}" placeholder="e.g. Python">
-            </div>
-            
-            <button type="submit" class="btn primary-btn" style="padding: 0.6rem;">Apply Filters</button>
-            <a href="/jobs/" class="btn secondary-btn" style="padding: 0.6rem; text-align: center; font-size: 0.9rem;">Clear Filters</a>
+            <button type="submit" class="btn primary-btn" style="width: 100%; margin-top: 1rem;">Filter Stream</button>
         </form>
-    </div>
 
-    <!-- Main Jobs Area -->
-    <div class="job-main">
-        <!-- Top Search Bar -->
-        <div class="search-header">
-            <form method="GET" action="" class="search-field">
-                <!-- Keep other filter values -->
-                <input type="hidden" name="job_type" value="{{ selected_type }}">
-                <input type="hidden" name="location" value="{{ selected_location }}">
-                <input type="hidden" name="skills" value="{{ selected_skills }}">
-                
-                <input type="text" name="search" value="{{ search_query }}" placeholder="🔍 Search by Job Title or Company...">
-                <button type="submit" class="btn primary-btn">Search</button>
-            </form>
+        <div class="glass-card" style="border-color: rgba(99, 102, 241, 0.2);">
+            <h4 style="color: var(--primary); font-size: 0.9rem; margin-bottom: 1rem;">Match Intelligence</h4>
+            <p style="font-size: 0.75rem; color: rgba(255,255,255,0.5);">We are currently prioritizing roles that align with your <strong>Extracted Skill Matrix</strong>.</p>
         </div>
-        
-        <!-- Job Results -->
-        <div class="jobs-container">
-            <h2 style="text-align: left; margin-bottom: 1.5rem; font-size: 1.5rem;">
-                {% if jobs|length == 0 %}
-                   No jobs found matching your criteria.
-                {% else %}
-                   Showing {{ jobs|length }} Available Jobs
-                {% endif %}
-            </h2>
-            
-            {% for job in jobs %}
-            <div class="job-card">
-                <div class="job-card-details">
-                    <h4>{{ job.title }}</h4>
-                    <div class="company">
-                        {{ job.company }}
-                        <span class="tag {% if job.job_type == 'Government' %}govt{% else %}pvt{% endif %}">{{ job.job_type }}</span>
-                    </div>
-                    <div class="job-meta">
-                        <span>📍 {{ job.location }}</span>
-                        <span>💵 {{ job.salary }}</span>
-                        <span>🛠 {{ job.skills_required }}</span>
-                    </div>
-                    <p style="color: rgba(255,255,255,0.6); font-size: 0.9rem;">{{ job.description }}</p>
+    </aside>
+
+    <!-- Main Feed -->
+    <section>
+        <div style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: flex-end;">
+            <div>
+                <h1 class="gradient-text" style="font-size: 2.5rem;">Broadcasted Roles</h1>
+                <p style="color: rgba(255,255,255,0.4);">{{ jobs|length }} neural matches synchronized.</p>
+            </div>
+        </div>
+
+        {% for job in jobs %}
+        <div class="job-card">
+            <div class="job-info">
+                <div style="display: flex; align-items: center; margin-bottom: 0.5rem;">
+                    <span class="tag {% if job.job_type == 'Government' %}tag-gov{% else %}tag-pvt{% endif %}">{{ job.job_type }}</span>
+                    <span style="font-size: 0.75rem; color: var(--primary); font-weight: 800;">{{ job.employment_type }}</span>
                 </div>
-                <div class="job-card-actions">
-                    <a href="/jobs/apply/{{ job.id }}/" class="btn primary-btn" onclick="alert('Success! Your application to {{ job.company }} is being securely transmitted.')">Direct Apply</a>
+                <h3>{{ job.title }}</h3>
+                <div class="job-meta">
+                    <span>🏢 {{ job.company }}</span>
+                    <span>📍 {{ job.location }}</span>
+                    <span>💰 {{ job.salary }}</span>
+                </div>
+                <div style="margin-top: 1rem; display: flex; gap: 8px;">
+                    {% with job.skills_required|split:"," as skills %}
+                    {% for skill in skills %}
+                    <span style="font-size: 0.7rem; color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.05); padding: 2px 8px; border-radius: 4px;">{{ skill }}</span>
+                    {% endfor %}
+                    {% endwith %}
                 </div>
             </div>
-            {% endfor %}
-            
+
+            <div class="action-group">
+                <button onclick="toggleSave({{ job.id }}, this)" class="btn-save {% if job in user.saved_jobs.all %}active{% endif %}">
+                    ♥
+                </button>
+                <button onclick="applyNow({{ job.id }}, '{{ job.company }}')" class="btn primary-btn" style="padding: 1rem 2rem;">Apply Now</button>
+            </div>
         </div>
-    </div>
+        {% empty %}
+        <div class="glass-card" style="text-align: center; padding: 5rem;">
+            <p style="color: rgba(255,255,255,0.3);">No roles currently broadcasting for this query.</p>
+        </div>
+        {% endfor %}
+    </section>
 </div>
+
+<script>
+    async function toggleSave(jobId, btn) {
+        try {
+            const response = await fetch(`/jobs/save/${jobId}/`, {
+                method: 'POST',
+                headers: { 
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json'
+                }
+            });
+            const data = await response.json();
+            if (data.status === 'saved') btn.classList.add('active');
+            else btn.classList.remove('active');
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    async function applyNow(jobId, company) {
+        try {
+            const response = await fetch(`/jobs/apply/${jobId}/`, {
+                method: 'POST',
+                headers: { 
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json'
+                }
+            });
+            const data = await response.json();
+            alert(`Application Broadcasted: Success sent to ${company}`);
+        } catch (e) {
+            console.error(e);
+        }
+    }
+</script>
 {% endblock %}

@@ -30,3 +30,15 @@ class Resume(models.Model):
 
     def __str__(self):
         return f"{self.name}'s Resume"
+
+class ResumeAnalysis(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='resume_analysis')
+    score = models.IntegerField(default=0)
+    extracted_skills = models.TextField(blank=True)
+    missing_skills = models.TextField(blank=True)
+    job_recommendations = models.TextField(blank=True)
+    suggestions = models.TextField(blank=True)
+    analyzed_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Analysis for {self.user.username} - Score: {self.score}"

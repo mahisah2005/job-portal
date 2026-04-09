@@ -1,31 +1,156 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
 
-{% block title %}Login | Job Portal{% endblock %}
+{% block title %}Authentication Portal | Talentis{% endblock %}
 
 {% block content %}
-<div class="auth-container" style="background: rgba(0,0,0,0.5); padding: 2rem; border-radius: 15px; width: 100%; max-width: 400px;">
-    <h2>Login to Your Account</h2>
-    <form method="post" action="" style="display: flex; flex-direction: column; gap: 1rem; text-align: left; margin-top: 1.5rem;">
-        {% csrf_token %}
-        <div style="color: white; line-height: 1.5;">
-            {{ form.as_p }}
-        </div>
-        <button type="submit" class="btn primary-btn" style="margin-top: 1rem;">Login</button>
-    </form>
-    <p style="margin-top: 1.5rem; font-size: 0.9rem;">Don't have an account? <a href="{% url 'signup' %}" style="color: #d4a5ff;">Register here</a>.</p>
-</div>
 <style>
-    .auth-container input {
-        width: 100%;
-        padding: 0.6rem;
-        margin-top: 0.3rem;
-        border-radius: 8px;
-        border: 1px solid rgba(255,255,255,0.3);
-        background: rgba(255,255,255,0.1);
-        color: white;
+    .auth-scene {
+        min-height: calc(100vh - 100px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
     }
-    .auth-container p {
-        margin-bottom: 0.8rem;
+
+    .auth-card {
+        width: 100%;
+        max-width: 1100px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(30px);
+        -webkit-backdrop-filter: blur(30px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 40px;
+        overflow: hidden;
+        box-shadow: 0 50px 100px rgba(0,0,0,0.5);
+    }
+
+    .auth-visual {
+        background: linear-gradient(135deg, #1e1b4b, #312e81);
+        padding: 4rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .auth-visual::after {
+        content: '';
+        position: absolute;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(99, 102, 241, 0.2) 0%, transparent 70%);
+        top: -50%;
+        left: -50%;
+        animation: rotate 20s linear infinite;
+    }
+
+    @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .auth-form-side {
+        padding: 5rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .auth-form-side h2 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+    }
+
+    .auth-form-side p {
+        color: rgba(255,255,255,0.5);
+        margin-bottom: 3rem;
+    }
+
+    .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .input-label {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #a5b4fc;
+        text-transform: uppercase;
+    }
+
+    .auth-input input {
+        width: 100%;
+        background: rgba(15, 23, 42, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 1rem 1.25rem;
+        border-radius: 16px;
+        color: #fff;
+        outline: none;
+        transition: all 0.3s;
+    }
+
+    .auth-input input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 15px rgba(99, 102, 241, 0.2);
+    }
+
+    .auth-btn {
+        width: 100%;
+        padding: 1.25rem;
+        background: #fff;
+        color: #000;
+        border: none;
+        border-radius: 18px;
+        font-weight: 800;
+        font-size: 1.1rem;
+        cursor: pointer;
+        margin-top: 1rem;
+        transition: all 0.3s;
+    }
+
+    .auth-btn:hover {
+        transform: scale(1.02);
+        box-shadow: 0 20px 40px rgba(255,255,255,0.1);
+    }
+
+    @media (max-width: 900px) {
+        .auth-card { grid-template-columns: 1fr; }
+        .auth-visual { display: none; }
+        .auth-form-side { padding: 3rem; }
     }
 </style>
+
+<div class="auth-scene">
+    <div class="auth-card">
+        <div class="auth-visual">
+            <div style="position: relative; z-index: 2;">
+                <h3 style="font-size: 2rem; font-weight: 800; margin-bottom: 1rem;">Welcome Back.</h3>
+                <p style="color: rgba(255,255,255,0.7);">Your career command center is ready. Initialize your credentials to continue your placement journey.</p>
+            </div>
+            <div style="position: relative; z-index: 2; font-size: 0.8rem; color: rgba(255,255,255,0.4);">
+                © 2024 Talentis GMIT Ecosystem. All nodes operational.
+            </div>
+        </div>
+        <div class="auth-form-side">
+            <h2 class="gradient-text">Log In</h2>
+            <p>Access your personalized portal and matched opportunities.</p>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="input-group auth-input">
+                    {{ form.as_p }}
+                </div>
+                <button type="submit" class="auth-btn">Initialize Session →</button>
+            </form>
+            
+            <div style="margin-top: 2rem; text-align: center; font-size: 0.9rem;">
+                <span style="color: rgba(255,255,255,0.4);">No recruitment credentials yet?</span>
+                <a href="{% url 'signup' %}" style="color: #fff; text-decoration: none; font-weight: 700; margin-left: 5px; border-bottom: 1px solid rgba(255,255,255,0.2);">Connect here</a>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

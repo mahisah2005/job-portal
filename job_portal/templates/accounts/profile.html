@@ -3,41 +3,73 @@
 {% block title %}My Profile | Job Portal{% endblock %}
 
 {% block content %}
-<div class="profile-container" style="background: rgba(0,0,0,0.5); padding: 2rem; border-radius: 15px; width: 100%; max-width: 600px; text-align: left;">
-    <div style="display: flex; justify-content: space-between; align-items: center;">
-        <h2>User Profile</h2>
-        <a href="{% url 'logout' %}" class="btn secondary-btn" style="font-size: 0.9rem; padding: 0.5rem 1rem;">Logout</a>
-    </div>
-    <hr style="border-color: rgba(255,255,255,0.2); margin: 1.5rem 0;">
-    
-    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1rem; margin-top: 1.5rem;">
-        <strong>Name:</strong> <span>{{ user.name }}</span>
-        <strong>USN:</strong> <span>{{ user.USN }}</span>
-        <strong>Email:</strong> <span>{{ user.email }}</span>
-        <strong>Phone:</strong> <span>{{ user.phone|default:"Not provided" }}</span>
-        <strong>Skills:</strong> <span>{{ user.skills|default:"None listed" }}</span>
-        <strong>Academic Scores:</strong> <span>{{ user.academic_scores|default:"Not provided" }}</span>
-        <strong>Achievements:</strong> <span>{{ user.achievements|default:"None listed" }}</span>
-    </div>
-    
-    {% if user_resume_pdf %}
-    <hr style="border-color: rgba(255,255,255,0.2); margin: 1.5rem 0;">
-    <div>
-        <strong>Uploaded Resume:</strong> <a href="{{ user_resume_pdf.file.url }}" target="_blank" style="color: #60a5fa;">View/Download PDF</a>
-    </div>
-    {% endif %}
-    
-    {% if user_resume %}
-    <hr style="border-color: rgba(255,255,255,0.2); margin: 1.5rem 0;">
-    <div>
-        <strong>Resume Details:</strong>
-        <div style="margin-top: 0.5rem;">
-            <p><strong>Skills:</strong> {{ user_resume.skills|default:"None" }}</p>
-            <p><strong>Education:</strong> {{ user_resume.education|default:"Not provided" }}</p>
-            <p><strong>Projects:</strong> {{ user_resume.projects|default:"None" }}</p>
-            <p><strong>Experience:</strong> {{ user_resume.experience|default:"None" }}</p>
-            <p><strong>Achievements:</strong> {{ user_resume.achievements|default:"None" }}</p>
+<div class="profile-container" style="background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); padding: 3rem; border-radius: 24px; width: 100%; max-width: 800px; margin: 0 auto; box-shadow: 0 15px 50px rgba(0,0,0,0.3);">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem;">
+        <div>
+            <h2 style="font-size: 2.2rem; margin-bottom: 0.5rem; color: #fff;">Student Profile</h2>
+            <p style="color: rgba(255,255,255,0.6);">Manage your identity and academic accomplishments.</p>
         </div>
+        <div style="display: flex; gap: 10px;">
+            <a href="{% url 'dashboard-home' %}" class="btn secondary-btn" style="font-size: 0.9rem; padding: 0.6rem 1.2rem;">Back to Dashboard</a>
+            <a href="{% url 'logout' %}" class="btn" style="background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; font-size: 0.9rem; padding: 0.6rem 1.2rem;">Logout</a>
+        </div>
+    </div>
+
+    <form method="post" class="profile-form">
+        {% csrf_token %}
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+            {% for field in form %}
+            <div style="{% if field.name == 'academic_scores' or field.name == 'achievements' or field.name == 'skills' %}grid-column: 1 / -1;{% endif %} display: flex; flex-direction: column; gap: 8px;">
+                <label style="font-size: 0.85rem; font-weight: 600; color: #d4a5ff; text-transform: uppercase; letter-spacing: 1px;">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                <small style="color: rgba(255,255,255,0.4);">{{ field.help_text }}</small>
+                {% endif %}
+                {% for error in field.errors %}
+                <small style="color: #ef4444;">{{ error }}</small>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div style="display: flex; justify-content: flex-end; margin-top: 2rem;">
+            <button type="submit" class="btn" style="padding: 1rem 3rem; font-size: 1rem; background: linear-gradient(135deg, #7c3aed, #4f46e5); border: none; box-shadow: 0 10px 20px rgba(124, 58, 237, 0.3);">Update Profile</button>
+        </div>
+    </form>
+
+    <style>
+        .profile-form input, .profile-form textarea, .profile-form select {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1rem;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+        .profile-form input:focus, .profile-form textarea:focus {
+            background: rgba(0, 0, 0, 0.3);
+            border-color: #7c3aed;
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2);
+        }
+        .profile-form textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+    </style>
+
+    {% if user_resume_pdf %}
+    <div style="margin-top: 3rem; padding: 2rem; background: rgba(255,255,255,0.03); border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: space-between;">
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <div style="font-size: 2rem;">📄</div>
+            <div>
+                <strong style="display: block; color: #fff;">Professional Resume (PDF)</strong>
+                <span style="font-size: 0.9rem; color: rgba(255,255,255,0.5);">Uploaded on {{ user_resume_pdf.uploaded_at|date }}</span>
+            </div>
+        </div>
+        <a href="{{ user_resume_pdf.file.url }}" target="_blank" class="btn secondary-btn">View Document</a>
     </div>
     {% endif %}
 </div>

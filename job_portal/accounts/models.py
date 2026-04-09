@@ -18,15 +18,16 @@ class CustomUserManager(BaseUserManager):
 
 class CustomUser(AbstractUser):
     username = None  # Remove the default username field
-    USN = models.CharField(max_length=254, unique=True, verbose_name="Email / USN")
+    USN = models.CharField(max_length=254, unique=True, verbose_name="USN")
     name = models.CharField(max_length=150)
+    email = models.EmailField(blank=True, null=True) # Optional now
     phone = models.CharField(max_length=15, blank=True, null=True)
     skills = models.TextField(blank=True, null=True)
     academic_scores = models.TextField(blank=True, null=True, verbose_name="Academic Scores")
     achievements = models.TextField(blank=True, null=True)
 
     USERNAME_FIELD = 'USN'
-    REQUIRED_FIELDS = ['name', 'email']
+    REQUIRED_FIELDS = ['name']
 
     objects = CustomUserManager()
 

@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Skill Academy | Talentis{% endblock %}
+
+{% block content %}
+<style>
+    .academy-scene {
+        padding: 4rem 1rem;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .academy-header {
+        text-align: center;
+        margin-bottom: 4rem;
+    }
+
+    .academy-header h1 {
+        font-size: 3.5rem;
+        font-weight: 800;
+        margin-bottom: 1rem;
+    }
+
+    .academy-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 2rem;
+    }
+
+    .course-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 32px;
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .course-card:hover {
+        transform: translateY(-10px);
+        border-color: rgba(99, 102, 241, 0.3);
+        box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+    }
+
+    .course-thumb {
+        width: 100%;
+        height: 200px;
+        background: linear-gradient(135deg, #1e1b4b, #312e81);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 4rem;
+    }
+
+    .course-body {
+        padding: 2rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .course-body h3 {
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+        color: #fff;
+    }
+
+    .course-body p {
+        font-size: 0.95rem;
+        color: rgba(255,255,255,0.6);
+        line-height: 1.6;
+        margin-bottom: 2rem;
+        flex: 1;
+    }
+
+    .course-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.5rem 2rem;
+        background: rgba(255,255,255,0.02);
+        border-top: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .course-price {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #fff;
+    }
+
+    .btn-buy {
+        padding: 0.75rem 1.5rem;
+        background: var(--primary);
+        color: #fff;
+        text-decoration: none;
+        border-radius: 14px;
+        font-weight: 700;
+        transition: all 0.3s;
+    }
+
+    .btn-buy:hover {
+        background: #4f46e5;
+        transform: scale(1.05);
+    }
+</style>
+
+<div class="academy-scene">
+    <div class="academy-header">
+        <div class="hero-badge" style="background: rgba(134, 239, 172, 0.1); color: #86efac; border-color: rgba(134, 239, 172, 0.2); margin-bottom: 1rem;">
+            Placement Readiness Programs
+        </div>
+        <h1 class="gradient-text">Skill Academy</h1>
+        <p style="font-size: 1.25rem; color: rgba(255,255,255,0.6);">Curated professional certifications designed for GM University career excellence.</p>
+    </div>
+
+    <div class="academy-grid">
+        {% for course in courses %}
+        <div class="course-card">
+            <div class="course-thumb">
+                {% if "Django" in course.title %}🐍{% elif "AI" in course.title %}🤖{% elif "Security" in course.title %}🔐{% elif "Java" in course.title %}☕{% elif "DevOps" in course.title %}☁️{% elif "Data" in course.title %}📈{% elif "W3Schools" in course.title %}🎓{% else %}🎨{% endif %}
+            </div>
+            <div class="course-body">
+                {% if "W3Schools" in course.title %}
+                <div style="background: rgba(4, 170, 109, 0.2); color: #04aa6d; font-size: 0.7rem; font-weight: 800; padding: 4px 10px; border-radius: 6px; display: inline-block; margin-bottom: 1rem; border: 1px solid rgba(4, 170, 109, 0.3);">
+                    W3SCHOOLS PARTNERSHIP
+                </div>
+                {% endif %}
+                <h3>{{ course.title }}</h3>
+                <p>{{ course.description }}</p>
+                <div style="display: flex; gap: 15px; font-size: 0.85rem; color: #a5b4fc; font-weight: 700;">
+                    <span>⏱️ {{ course.duration }}</span>
+                    <span>👨‍🏫 {{ course.instructor }}</span>
+                </div>
+            </div>
+            <div class="course-footer">
+                <span class="course-price">₹{{ course.price|floatformat:0 }}</span>
+                <a href="{% url 'course_detail' course.pk %}" class="btn-buy">Analyze Course</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
